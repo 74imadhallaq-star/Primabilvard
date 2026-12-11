@@ -3,26 +3,344 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prima Bilvård</title>
-</head>
-<body>
-  <p>Prima Bilvård laddas…</p>
-  <script>
-    (async function () {
-      try {
-        const response = await fetch('https://raw.githubusercontent.com/74imadhallaq-star/Primabilvard/eb1ca31fc1617c8d1177308f0e851f039120e1c2/index.html');
-        if (!response.ok) throw new Error('Kunde inte ladda hemsidan.');
-        let html = await response.text();
-        html = html.replaceAll('Karlsgatan 21, 291 95 Kristianstad', 'Karlsgatan 21, 291 59 Kristianstad');
-        html = html.replaceAll('https://www.instagram.com/priimabilvard/', 'https://www.instagram.com/prima_bilvard/');
-        document.open();
-        document.write(html);
-        document.close();
-      } catch (error) {
-        document.body.textContent = 'Hemsidan kunde inte laddas. Försök igen senare.';
-        console.error(error);
-      }
-    })();
+  <title>Prima Bilvård | Professionell bilvård i Kristianstad</title>
+  <meta name="description" content="Handtvätt, rekond och bilservice hos Prima Bilvård i Kristianstad. Jämför priser och boka din tid online.">
+  <link rel="canonical" href="https://primabilvard.com/">
+  <link rel="icon" type="image/png" href="logo.png">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"AutoWash","name":"Prima Bilvård","url":"https://primabilvard.com/","logo":"https://primabilvard.com/logo.png","image":"https://primabilvard.com/logo.png","telephone":"+46737542220","email":"foretag@primabilvard.com","address":{"@type":"PostalAddress","streetAddress":"Karlsgatan 21","postalCode":"291 95","addressLocality":"Kristianstad","addressCountry":"SE"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"18:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"10:00","closes":"16:00"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Prima Bilvård medlemskap","itemListElement":[{"@type":"Offer","name":"Prima Start","price":"495","priceCurrency":"SEK","unitText":"månad"},{"@type":"Offer","name":"Prima Standard","price":"695","priceCurrency":"SEK","unitText":"månad"},{"@type":"Offer","name":"Prima Family","price":"1995","priceCurrency":"SEK","unitText":"månad"},{"@type":"Offer","name":"Prima Plus","price":"995","priceCurrency":"SEK","unitText":"månad"},{"@type":"Offer","name":"Prima Premium","price":"1295","priceCurrency":"SEK","unitText":"månad"}]}}
   </script>
-</body>
-</html>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261234">
+  <link rel="stylesheet" href="cart.css?v=20261224">
+  <link rel="stylesheet" href="pages.css?v=20261297">
+  <link rel="stylesheet" href="membership-cards.css?v=20261216">
+</head>
+<body class="modern-page">
+  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261216"></script>
+
+  <main>
+    <header class="modern-hero">
+      <div class="modern-hero__media" role="img" aria-label="Detaljerad bil hos Prima Bilvård"></div>
+      <div class="modern-hero__shade"></div>
+      <div class="modern-hero__content">
+        <p class="eyebrow">Bilvård i Kristianstad</p>
+        <h1>Din bil, i sitt bästa skick.</h1>
+        <p class="hero-lead">Noggrann handtvätt, rekond och bilservice med tydliga priser och personlig rådgivning.</p>
+        <div class="hero-actions">
+          <a class="button button--primary" href="booking.html">Boka tjänst</a>
+          <a class="button button--ghost" href="#prices">Utforska våra tjänster</a>
+        </div>
+      </div>
+      <div class="hero-trust" aria-label="Snabb information">
+        <div><strong>Kristianstad</strong><span>Karlsgatan 21</span></div>
+        <div><strong>Vardagar</strong><span>08:00–18:00</span></div>
+        <div><strong>Lördag</strong><span>10:00–16:00</span></div>
+      </div>
+    </header>
+
+    <section class="service-intro" id="services">
+      <div class="section-heading">
+        <p class="eyebrow">Våra tjänster</p>
+        <h2>Välj det som passar bilen bäst</h2>
+        <p>Från snabb utvändig rengöring till hel rekonditionering och professionell bilservice.</p>
+      </div>
+      <div class="service-cards">
+        <article class="service-card-modern">
+          <div class="service-card-modern__image service-card-modern__image--wash"></div>
+          <div class="service-card-modern__body"><p class="card-kicker">Bilvård</p><h3>Tvätt & rekond</h3><p>Fräsch yta, ren kupé och långvarigt skydd – från enkel tvätt till hel rekond.</p><ul><li>Utvändig handtvätt</li><li>Invändig rengöring</li><li>Rekond & lackskydd</li></ul><a href="#prices" class="text-link">Visa priser & boka →</a></div>
+        </article>
+        <article class="service-card-modern">
+          <div class="service-card-modern__image service-card-modern__image--service"></div>
+          <div class="service-card-modern__body"><p class="card-kicker">Bilservice</p><h3>Underhåll & service</h3><p>Praktiskt underhåll och diagnosticering för en tryggare bil i vardagen.</p><ul><li>Däck & däckhotell</li><li>Service & bromsar</li><li>Besiktningsberedning</li></ul><a href="#prices" class="text-link">Se priser & alternativ →</a></div>
+        </article>
+        <article class="service-card-modern">
+          <div class="service-card-modern__image service-card-modern__image--shop"></div>
+          <div class="service-card-modern__body"><p class="card-kicker">Butik</p><h3>Produkter</h3><p>Utvalda bilvårdsprodukter från DVx Sverige – beställ online och hämta hos oss i Kristianstad.</p><ul><li>Tvätt & interiör</li><li>Vax & skydd</li><li>Smidig beställning</li></ul><a href="shop.html" class="text-link">Handla produkter →</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="process-section" id="process">
+      <div class="process-heading"><p class="eyebrow">Enkelt från start till slut</p><h2>Så bokar du</h2></div>
+      <ol class="process-list">
+        <li><span>01</span><div><h3>Välj tjänst</h3><p>Jämför bilvård eller bilservice och välj storlek på bilen.</p></div></li>
+        <li><span>02</span><div><h3>Välj tillval</h3><p>Lägg till de extra moment som är relevanta för din bil.</p></div></li>
+        <li><span>03</span><div><h3>Boka tid</h3><p>Välj ledigt datum och tid, ange dina uppgifter och slutför bokningen.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="booking-cta" id="booking">
+      <div><p class="eyebrow">Redo att bli fräsch?</p><h2>Boka en tid hos Prima Bilvård</h2><p>Välj tjänst i vårt bokningsflöde. Vi visar pris och tillgänglighet innan du bekräftar.</p></div>
+      <div class="booking-cta__actions"><a class="button button--light" href="tel:+46737542220">Ring 073-754 22 20</a><a class="button button--primary" href="booking.html">Öppna bokning</a></div>
+    </section>
+
+    <section class="price-section" id="prices">
+      <div class="section-heading"><p class="eyebrow">Tydliga priser</p><h2>Utforska våra tjänster</h2><p>Välj bilvård eller bilservice. Priset visas för liten, mellan och stor bil där storleken påverkar priset.</p></div>
+      <div class="price-tabs" role="tablist" aria-label="Tjänstekategori">
+        <button type="button" class="price-tab active" id="priceTabWash" role="tab" aria-selected="true" aria-controls="pricePanelWash" data-price-tab="wash">Bilvård <span>12 tjänster</span></button>
+        <button type="button" class="price-tab" id="priceTabService" role="tab" aria-selected="false" aria-controls="pricePanelService" data-price-tab="service">Bilservice <span>11 tjänster</span></button>
+      </div>
+      <div class="price-panel active" id="pricePanelWash" role="tabpanel" aria-labelledby="priceTabWash" data-price-panel="wash">
+        <div class="price-grid">
+          <article class="price-card"><p class="card-kicker">Tvätt</p><h3>Utvändig handtvätt</h3><strong>Från 199 kr</strong><p>Skonsam handtvätt av bilens utsida. Priset beror på bilstorlek.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Tvätt</p><h3>Invändig tvätt</h3><strong>Från 249 kr</strong><p>Rengöring och uppfräschning av bilens interiör.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Tvätt</p><h3>Komplett in- & utvändig</h3><strong>Från 399 kr</strong><p>En komplett rengöring av både kupé och utsida.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Tvätt med säten</p><h3>In- & utvändig med sätestvätt</h3><strong>Från 1 000 kr</strong><p>Komplett tvätt med rengöring av säten. Pris efter bilstorlek.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Rekond</p><h3>Rekond</h3><strong>Från 1 500 kr</strong><p>Grundlig rekond med asfaltborttagning och vax.</p><button class="service-read-more" type="button" aria-expanded="false">Läs mer</button><p class="price-card-details" hidden>Vi rengör kupé och kaross grundligt, avlägsnar asfalt och tjärrester och avslutar med vax för en ren yta och fin glans.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Rekond</p><h3>Hel Rekond</h3><strong>Från 2 000 kr</strong><p>Allt i Rekond, kompletterat med polering.</p><button class="service-read-more" type="button" aria-expanded="false">Läs mer</button><p class="price-card-details" hidden>En grundlig rekond med asfaltborttagning och vax, kompletterad med polering för en jämnare finish och ökad glans.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Lackskydd</p><h3>Keramiskt Lackskydd</h3><strong>Från 3 499 kr</strong><p>Hel Rekond med keramiskt lackskydd som kan hålla 1–2 år.</p><button class="service-read-more" type="button" aria-expanded="false">Läs mer</button><p class="price-card-details" hidden>Allt från Hel Rekond, följt av professionell keramisk behandling. Skyddets beräknade hållbarhet är 1–2 år och varierar beroende på körning, förvaring och skötsel.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Special</p><h3>Klädseltvätt, 2 säten</h3><strong>399 kr</strong><p>Separat rengöring av två säten.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Special</p><h3>Klädseltvätt, 5 säten</h3><strong>699 kr</strong><p>Separat rengöring av fem säten.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Special</p><h3>Lyktpolering, 2 st</h3><strong>399 kr</strong><p>Polering av två lyktor för klarare ljus och utseende.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Special</p><h3>Lyktpolering, 4 st</h3><strong>499 kr</strong><p>Polering av fyra lyktor för klarare ljus och utseende.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Special</p><h3>Asfaltborttagning</h3><strong>Från 449 kr</strong><p>Asfaltborttagning inklusive utvändig tvätt. Pris efter bilstorlek.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+        </div>
+      </div>
+      <div class="price-panel" id="pricePanelService" role="tabpanel" aria-labelledby="priceTabService" data-price-panel="service" hidden>
+        <div class="price-grid">
+          <article class="price-card"><p class="card-kicker">Däck</p><h3>Däckbyte</h3><strong>500 kr</strong><p>Byte mellan bilens sommar- och vinterhjul.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Däck</p><h3>Däckhotell</h3><strong>750 kr/säsong</strong><p>Förvaring av däck mellan säsongerna.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Däck</p><h3>Däckreparation</h3><strong>200 kr</strong><p>Reparation av punktering där däcket kan lagas.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Service</p><h3>Basservice</h3><strong>1 800 kr</strong><p>Grundläggande service och kontroll av bilen.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Service</p><h3>Storservice</h3><strong>3 500 kr</strong><p>En mer omfattande genomgång och service.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Bromsar</p><h3>Bromsservice</h3><strong>1 200 kr</strong><p>Kontroll och service av bilens bromsar.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Besiktning</p><h3>Förbered besiktning</h3><strong>1 000 kr</strong><p>Kontroll inför kommande besiktning.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Besiktning</p><h3>Åtgärda besiktningsanmärkning</h3><strong>Offert</strong><p>Kontakta oss för bedömning och prisförslag.</p><a class="text-link" href="tel:+46737542220">Ring för offert →</a></article>
+          <article class="price-card"><p class="card-kicker">Diagnos</p><h3>Datordiagnos</h3><strong>600 kr</strong><p>Avläsning av bilens felkoder.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Diagnos</p><h3>Eldiagnos</h3><strong>900 kr</strong><p>Felsökning av bilens elsystem.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+          <article class="price-card"><p class="card-kicker">Diagnos</p><h3>Motordiagnos</h3><strong>1 200 kr</strong><p>Felsökning och analys av bilens motor.</p><a class="text-link" href="booking.html">Boka tjänst →</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="membership-section" id="membership">
+      <div class="section-heading">
+        <p class="eyebrow">Prima Bilvård Medlemskap</p>
+        <h2>Fast månadspris. Bilen klar året runt.</h2>
+        <p>Välj månadsvis, eller bind dig i 6 eller 12 månader med 10 % rabatt och välj helbetalning eller delbetalning.</p>
+      </div>
+      <div class="membership-period" aria-label="Välj betalningsperiod">
+        <span class="membership-period-label">Betalningsperiod</span>
+        <div class="membership-period-options">
+          <label><input type="radio" name="membershipPeriod" value="monthly" checked><span>Månadsvis</span></label>
+          <label><input type="radio" name="membershipPeriod" value="6"><span>6 månader <b>−10%</b></span></label>
+          <label><input type="radio" name="membershipPeriod" value="12"><span>12 månader <b>−10%</b></span></label>
+        </div>
+        <fieldset class="membership-payment" id="membershipPaymentOptions" hidden>
+          <legend>Betalsätt för bindningstiden</legend>
+          <div class="membership-period-options">
+            <label><input type="radio" name="membershipPaymentOption" value="upfront" checked><span>Betala hela perioden</span></label>
+            <label><input type="radio" name="membershipPaymentOption" value="installments"><span>Delbetala månadsvis</span></label>
+          </div>
+        </fieldset>
+        <p class="membership-offer-note">Nya medlemmar får 100 kr rabatt på första betalningen för Standard, Plus, Family och Premium. Alla medlemskap med 12 månaders bindningstid får 50 % rabatt på keramiskt lackskydd och polering.</p>
+      </div>
+      <div class="membership-grid">
+        <article class="membership-card membership-card--start">
+          <p class="membership-name">Prima Start</p><div class="membership-price"><strong>495</strong><span>kr/mån</span></div>
+          <p class="membership-copy">En fräsch bil med tvättförmåner varje månad.</p>
+          <ul><li>1 komplett in- och utvändig tvätt/mån</li><li>1 utvändig tvätt/mån</li><li>5 % rabatt på övriga tjänster och produkter</li></ul>
+          <button type="button" class="membership-button" data-membership="start" data-plan-name="Prima Start">Välj Prima Start</button>
+        </article>
+        <article class="membership-card membership-card--standard">
+          <p class="membership-name">Prima Standard</p><div class="membership-price"><strong>695</strong><span>kr/mån</span></div>
+          <p class="membership-copy">Fler tvättar och rabatt på bilvården.</p>
+          <ul><li>2 kompletta in- och utvändiga tvättar/mån</li><li>1 utvändig tvätt/mån</li><li>10 % rabatt på övriga tjänster och produkter</li></ul>
+          <button type="button" class="membership-button" data-membership="standard" data-plan-name="Prima Standard">Välj Prima Standard</button>
+        </article>
+        <article class="membership-card membership-card--plus">
+          <span class="membership-popular">Populärast</span>
+          <p class="membership-name">Prima Plus</p><div class="membership-price"><strong>995</strong><span>kr/mån</span></div>
+          <p class="membership-plan-promo">Teckna 12 månader – få 50 % rabatt på keramiskt lackskydd och polering</p>
+          <p class="membership-copy">Extra glans, fler tvättar och mer rabatt.</p>
+          <ul><li>3 kompletta in- och utvändiga tvättar/mån</li><li>2 utvändiga tvättar/mån</li><li>1 snabbförsegling/mån</li><li>15 % rabatt på övriga tjänster och produkter</li></ul>
+          <button type="button" class="membership-button" data-membership="plus" data-plan-name="Prima Plus">Välj Prima Plus</button>
+        </article>
+        <article class="membership-card membership-card--premium">
+          <p class="membership-name">Prima Premium</p><div class="membership-price"><strong>1 295</strong><span>kr/mån</span><del>1 895 kr</del></div>
+          <p class="membership-plan-promo">Teckna 12 månader – få 50 % rabatt på keramiskt lackskydd och polering</p>
+          <p class="membership-copy">Komplett vård och extra skydd för bilen.</p>
+          <ul><li>3 kompletta in- och utvändiga tvättar/mån</li><li>2 utvändiga tvättar/mån</li><li>1 vaxbehandling varannan månad</li><li>1 ång-/klädseltvätt/mån</li><li>20 % rabatt på övriga tjänster och produkter</li></ul>
+          <button type="button" class="membership-button" data-membership="premium" data-plan-name="Prima Premium">Välj Prima Premium</button>
+        </article>
+        <article class="membership-card membership-card--family">
+          <span class="membership-popular membership-family-badge">Guldmedlemskap</span>
+          <p class="membership-name">Prima Family</p><div class="membership-price"><strong>1 995</strong><span>kr/mån</span><del>2 495 kr</del></div>
+          <p class="membership-plan-promo">Teckna 12 månader – få 50 % rabatt på keramiskt lackskydd och polering</p>
+          <p class="membership-copy">Mer bilvård för familjens alla bilar.</p>
+          <ul><li>3 kompletta in- och utvändiga tvättar/mån</li><li>Ång-/klädseltvätt ingår i 2 av tvättarna</li><li>3 utvändiga tvättar/mån</li><li>2 vaxbehandlingar i valda tvättar/mån</li><li>30 % rabatt på övriga tjänster och produkter</li></ul>
+          <button type="button" class="membership-button" data-membership="family" data-plan-name="Prima Family">Välj Prima Family</button>
+        </article>
+      </div>
+      <div class="membership-terms"><p><strong>Villkor:</strong> Månadsmedlemskap har 3 månaders bindningstid. Därefter kan du avsluta utan extra uppsägningstid; medlemskapet gäller till slutet av redan betald period. 6- och 12-månadersmedlemskap är bundna till periodens slut och kan inte avslutas i förtid; delbetalningarna fortsätter under hela perioden. 10 % rabatt på medlemspriset gäller både helbetalning och delbetalning. Aktiva medlemmar med 12-månadersavtal (alla paket) får 50 % rabatt på keramiskt lackskydd och lackpolering. Rabatten ersätter den vanliga medlemsrabatten på dessa två tjänster. Ny-medlemsrabatten dras från första betalningen. Asfaltborttagning och sätestvätt räknas som tillval.</p></div>
+    </section>
+
+    <section class="contact-section" id="contact">
+      <div class="contact-copy"><p class="eyebrow">Besök oss</p><h2>Prima Bilvård i Kristianstad</h2><p>Karlsgatan 21<br>291 95 Kristianstad</p><p><a href="mailto:foretag@primabilvard.com">foretag@primabilvard.com</a><br><a href="tel:+46737542220">073-754 22 20</a></p></div>
+      <div class="contact-hours"><h3>Öppettider</h3><dl><div><dt>Måndag–fredag</dt><dd>08:00–18:00</dd></div><div><dt>Lördag</dt><dd>10:00–16:00</dd></div><div><dt>Söndag</dt><dd>Stängt</dd></div></dl></div>
+    </section>
+  </main>
+
+  <footer class="modern-footer"><div><strong>Prima Bilvård</strong><span>Professionell bilvård i Kristianstad</span></div><nav aria-label="Sidfoter"><a href="shop.html">Produkter</a><a href="foretag.html">För företag</a><a href="account.html">Konto</a></nav><p>© <span id="year"></span> Prima Bilvård</p></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js?v=20261230"></script>
+  <script src="membership-pricing.js?v=20261218"></script>
+  <script src="cart.js?v=20261216"></script>
+  <script src="member-prices.js?v=20261218"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+
+    const membershipPrices = Object.fromEntries(Object.entries(window.PRIMA_MEMBERSHIP_CATALOG).map(([planId, plan]) => [planId, plan.monthlyPrice]));
+    const membershipCards = [...document.querySelectorAll('[data-membership]')];
+    const membershipPaymentOptions = document.getElementById('membershipPaymentOptions');
+    function formatMembershipAmount(amountInOre) {
+      return (amountInOre / 100).toLocaleString('sv-SE', { minimumFractionDigits: amountInOre % 100 ? 2 : 0, maximumFractionDigits: 2 });
+    }
+    function updateMembershipPrices() {
+      const period = document.querySelector('input[name="membershipPeriod"]:checked')?.value || 'monthly';
+      const paymentOption = document.querySelector('input[name="membershipPaymentOption"]:checked')?.value || 'upfront';
+      if (membershipPaymentOptions) membershipPaymentOptions.hidden = period === 'monthly';
+      membershipCards.forEach(button => {
+        const planId = button.dataset.membership;
+        const priceNode = button.closest('.membership-card')?.querySelector('.membership-price strong');
+        const suffixNode = button.closest('.membership-card')?.querySelector('.membership-price span');
+        if (!priceNode || !suffixNode) return;
+        const regularMonthlyOre = (membershipPrices[planId] || 0) * 100;
+        if (period === '6' || period === '12') {
+          const discountedMonthlyOre = Math.round(regularMonthlyOre * 0.9);
+          const totalOre = discountedMonthlyOre * Number(period);
+          if (paymentOption === 'installments') {
+            priceNode.textContent = formatMembershipAmount(discountedMonthlyOre);
+            suffixNode.textContent = `kr/mån i ${period} månader`;
+          } else {
+            priceNode.textContent = formatMembershipAmount(totalOre);
+            suffixNode.textContent = `kr totalt · ${formatMembershipAmount(discountedMonthlyOre)} kr/mån`;
+          }
+        } else {
+          priceNode.textContent = formatMembershipAmount(regularMonthlyOre);
+          suffixNode.textContent = 'kr/mån';
+        }
+      });
+    }
+    document.querySelectorAll('input[name="membershipPeriod"], input[name="membershipPaymentOption"]').forEach(input => input.addEventListener('change', updateMembershipPrices));
+    updateMembershipPrices();
+
+    const priceTabs = [...document.querySelectorAll('[data-price-tab]')];
+    const pricePanels = [...document.querySelectorAll('[data-price-panel]')];
+    function selectPriceCategory(category) {
+      const selectedCategory = category === 'service' ? 'service' : 'wash';
+      priceTabs.forEach(tab => {
+        const isSelected = tab.dataset.priceTab === selectedCategory;
+        tab.classList.toggle('active', isSelected);
+        tab.setAttribute('aria-selected', String(isSelected));
+      });
+      pricePanels.forEach(panel => {
+        const isSelected = panel.dataset.pricePanel === selectedCategory;
+        panel.hidden = !isSelected;
+        panel.classList.toggle('active', isSelected);
+      });
+    }
+    priceTabs.forEach(tab => tab.addEventListener('click', () => selectPriceCategory(tab.dataset.priceTab)));
+    selectPriceCategory(new URLSearchParams(window.location.search).get('priceCategory'));
+
+    document.querySelectorAll('.service-read-more').forEach(button => {
+      button.addEventListener('click', () => {
+        const details = button.nextElementSibling;
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!expanded));
+        button.textContent = expanded ? 'Läs mer' : 'Visa mindre';
+        details.hidden = expanded;
+      });
+    });
+
+    function askVehicles(planId, planName) {
+      const maxVehicles = window.PRIMA_MEMBERSHIP_CATALOG[planId].maxVehicles;
+      const dialog = document.getElementById('vehicleDialog');
+      const form = dialog.querySelector('form');
+      const fields = dialog.querySelector('[data-vehicle-fields]');
+      const message = dialog.querySelector('[data-vehicle-message]');
+      dialog.querySelector('[data-vehicle-title]').textContent = `Registrera ${maxVehicles === 1 ? 'din bil' : `upp till ${maxVehicles} bilar`}`;
+      dialog.querySelector('[data-vehicle-intro]').textContent = `${planName} gäller för ${maxVehicles === 1 ? '1 bil' : `högst ${maxVehicles} bilar`}. ${maxVehicles === 1 ? 'Ange registreringsnummer (t.ex. ABC123 eller ABC12A).' : 'Minst ett registreringsnummer krävs, resten är valfria.'}`;
+      fields.replaceChildren();
+      message.textContent = '';
+      for (let index = 0; index < maxVehicles; index += 1) {
+        const label = document.createElement('label');
+        label.textContent = maxVehicles === 1 ? 'Registreringsnummer' : `Bil ${index + 1}${index === 0 ? '' : ' (valfri)'}`;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.name = 'registration';
+        input.maxLength = 8;
+        input.autocomplete = 'off';
+        input.placeholder = 'ABC123';
+        input.required = index === 0;
+        label.append(input);
+        fields.append(label);
+      }
+      return new Promise(resolve => {
+        const finish = value => { form.removeEventListener('submit', onSubmit); dialog.removeEventListener('close', onClose); resolve(value); };
+        const onClose = () => finish(null);
+        const onSubmit = event => {
+          event.preventDefault();
+          const check = window.PRIMA_VALIDATE_VEHICLES(planId, [...fields.querySelectorAll('input')].map(input => input.value), { requireOne: true });
+          if (!check.ok) { message.textContent = check.error; return; }
+          dialog.removeEventListener('close', onClose);
+          dialog.close();
+          finish(check.vehicles);
+        };
+        form.addEventListener('submit', onSubmit);
+        dialog.addEventListener('close', onClose);
+        dialog.showModal();
+        fields.querySelector('input')?.focus();
+      });
+    }
+
+    document.querySelectorAll('[data-membership]').forEach(button => {
+      button.addEventListener('click', async () => {
+        if (!window.auth?.currentUser) {
+          window.location.href = 'account.html?membership=login&plan=' + encodeURIComponent(button.dataset.membership);
+          return;
+        }
+        const vehicles = await askVehicles(button.dataset.membership, button.dataset.planName || 'Medlemskapet');
+        if (!vehicles) return;
+        const period = document.querySelector('input[name="membershipPeriod"]:checked')?.value || 'monthly';
+        const paymentOption = period === 'monthly' ? 'monthly' : document.querySelector('input[name="membershipPaymentOption"]:checked')?.value || 'upfront';
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Förbereder betalning...';
+        try {
+          const idToken = await window.auth.currentUser.getIdToken();
+          const response = await fetch(window.MEMBERSHIP_CHECKOUT_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+            body: JSON.stringify({ planId: button.dataset.membership, period, paymentOption, vehicles })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.url) throw new Error(result.error || 'Betalningen kunde inte startas just nu. Försök igen senare eller kontakta oss.');
+          window.location.href = result.url;
+        } catch (error) {
+          alert(error.message || 'Betalningen kunde inte startas. Försök igen.');
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      });
+    });
+  </script>
+  <dialog id="vehicleDialog" class="vehicle-dialog" aria-labelledby="vehicleDialogTitle">
+    <form method="dialog">
+      <h2 id="vehicleDialogTitle" data-vehicle-title></h2>
+      <p data-vehicle-intro></p>
+      <div data-vehicle-fields></div>
+      <p class="vehicle-dialog__message" data-vehicle-message role="alert"></p>
+      <div class="vehicle-dialog__actions">
+        <button type="button" class="vehicle-dialog__cancel" onclick="this.closest('dialog').close()">Avbryt</button>
+        <button type="submit" class="membership-button">Fortsätt till betalning</button>
+      </div>
+    </form>
+  </dialog>

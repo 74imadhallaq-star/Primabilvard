@@ -14,3 +14,4 @@ window.auth = typeof firebase.auth === 'function' ? firebase.auth() : null;
 window.db = firebase.firestore();
 window.storage = typeof firebase.storage === 'function' ? firebase.storage() : null;
 window.PRODUCT_CHECKOUT_ENDPOINT = 'https://europe-west1-primabilvard-6c99e.cloudfunctions.net/createProductCheckout';
+window.MEMBERSHIP_CHECKOUT_ENDPOINT = 'https://europe-west1-primabilvard-6c99e.cloudfunctions.net/createMembershipCheckout';

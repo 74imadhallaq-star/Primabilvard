@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mitt konto | Prima Bilvård</title>
+  <meta name="description" content="Hantera ditt medlemskap, dina bokningar och betalningar hos Prima Bilvård.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://primabilvard.com/account.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Mitt konto | Prima Bilvård","url":"https://primabilvard.com/account.html","isPartOf":{"@type":"WebSite","name":"Prima Bilvård","url":"https://primabilvard.com/"}}</script>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261234">
+  <link rel="stylesheet" href="cart.css?v=20261227">
+  <link rel="stylesheet" href="pages.css?v=20261297">
+</head>
+<body class="modern-page">
+  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261216"></script>
+
+  <main class="account-page">
+    <section class="account-auth" id="accountAuth">
+      <div class="account-auth-copy"><p class="eyebrow">Prima Bilvård Kundkonto</p><h1>Din bilvård, samlad på ett ställe.</h1><p>Logga in för att se medlemskap, framtida bokningar och tidigare besök.</p></div>
+      <div class="account-auth-card">
+        <div class="account-tabs" role="tablist"><button type="button" class="active" data-auth-tab="login">Logga in</button><button type="button" data-auth-tab="register">Skapa konto</button></div>
+        <form id="accountLoginForm" class="account-form">
+          <label>E-post<input type="email" id="loginEmail" autocomplete="email" required></label>
+          <label>Lösenord<input type="password" id="loginPassword" autocomplete="current-password" minlength="6" required></label>
+          <button class="button button--primary" type="submit">Logga in</button>
+          <button class="account-text-button" type="button" id="passwordReset">Glömt lösenord?</button>
+        </form>
+        <form id="accountRegisterForm" class="account-form" hidden>
+          <label>Namn<input type="text" id="registerName" autocomplete="name" maxlength="100" required></label>
+          <label>Telefonnummer<input type="tel" id="registerPhone" autocomplete="tel" inputmode="tel" minlength="7" maxlength="24" placeholder="07X-XXX XX XX" required></label>
+          <label>E-post<input type="email" id="registerEmail" autocomplete="email" required></label>
+          <label>Lösenord<input type="password" id="registerPassword" autocomplete="new-password" minlength="6" required></label>
+          <label>Bekräfta lösenord<input type="password" id="registerPasswordConfirm" autocomplete="new-password" minlength="6" required></label>
+          <label class="account-marketing-consent"><input type="checkbox" id="registerMarketingConsent"><span>Ja tack, jag vill få erbjudanden från Prima Bilvård via e-post och sms.</span></label>
+          <button class="button button--primary" type="submit">Skapa konto</button>
+        </form>
+        <p id="accountStatus" class="account-status" role="status"></p>
+      </div>
+    </section>
+
+    <section class="account-dashboard" id="accountDashboard" hidden>
+      <div class="account-dashboard-header"><div><p class="eyebrow">Mitt konto</p><h1 id="accountGreeting">Hej!</h1></div><button type="button" class="account-logout" id="logoutButton">Logga ut</button></div>
+      <div class="account-dashboard-grid">
+        <article class="account-panel"><p class="card-kicker">Medlemskap</p><h2 id="membershipStatus">Inget aktivt medlemskap</h2><p id="membershipMeta">Välj en plan för att börja.</p><section id="membershipUsage" class="membership-usage-card" aria-live="polite" hidden></section><a id="membershipBookLink" class="button button--primary membership-book-button" href="booking.html" hidden>Boka medlemskapstvätt</a><section id="vehicles" class="vehicles-card" hidden><h3>Mina bilar</h3><p id="vehiclesIntro" class="vehicles-intro"></p><form id="vehiclesForm" class="account-form" novalidate><div id="vehiclesFields"></div><button class="account-action-button" type="submit">Spara bilar</button></form><p id="vehiclesStatus" class="account-status" role="status"></p></section><div id="membershipManageControls" class="membership-manage-controls" hidden><p id="membershipManageMessage" class="membership-manage-message"></p><div id="membershipPlanControls" class="membership-plan-controls"><label for="membershipPlanSelect">Ändra en nivå upp eller ner<select id="membershipPlanSelect"><option value="">Välj medlemsnivå</option></select></label><button type="button" class="account-action-button" id="membershipPlanButton">Byt nivå</button></div><button type="button" class="account-action-button account-action-button--secondary" id="membershipCancelButton">Avsluta medlemskap · 3 månaders bindningstid</button><p id="membershipCancelEligibility" class="membership-cancel-eligibility" role="status"></p></div><a class="text-link" href="index.html#membership">Visa medlemskap →</a></article>
+        <article class="account-panel"><p class="card-kicker">Kommande bokningar</p><div id="upcomingBookings" class="account-empty">Inga bokningar ännu.</div></article>
+        <article class="account-panel account-profile-panel"><p class="card-kicker">Profil</p><h2 id="profileName">-</h2><p id="profileEmail">-</p><p id="profileAddressDisplay" class="profile-address-display"></p><form id="profileDetailsForm" class="account-form account-settings-form"><label>Namn<input id="profileNameInput" autocomplete="name" maxlength="100" required></label><label>Telefonnummer<input id="profilePhoneInput" type="tel" autocomplete="tel" maxlength="24"></label><label>Gatuadress<input id="profileStreetAddress" autocomplete="street-address" maxlength="120"></label><div class="profile-address-row"><label>Postnummer<input id="profilePostalCode" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5"></label><label>Ort<input id="profileCity" autocomplete="address-level2" maxlength="80"></label></div><button class="button button--primary" type="submit">Spara profil</button></form><p id="profileDetailsStatus" class="account-status" role="status"></p><details class="account-security-details"><summary>Ändra e-postadress</summary><form id="emailUpdateForm" class="account-form account-settings-form"><label>Ny e-postadress<input id="newAccountEmail" type="email" autocomplete="email" required></label><label>Nuvarande lösenord<input id="emailCurrentPassword" type="password" autocomplete="current-password" required></label><button class="account-action-button" type="submit">Uppdatera e-post</button></form><p id="emailUpdateStatus" class="account-status" role="status"></p></details><details class="account-security-details"><summary>Ändra lösenord</summary><form id="passwordUpdateForm" class="account-form account-settings-form"><label>Nuvarande lösenord<input id="passwordCurrentPassword" type="password" autocomplete="current-password" required></label><label>Nytt lösenord<input id="newAccountPassword" type="password" autocomplete="new-password" minlength="6" required></label><button class="account-action-button" type="submit">Uppdatera lösenord</button></form><p id="passwordUpdateStatus" class="account-status" role="status"></p></details></article>
+        <article class="account-panel account-payments-panel"><p class="card-kicker">Betalningar</p><h2>Betalningshistorik</h2><div class="account-payment-methods"><div><strong>Betalningsmetoder</strong><p>Se eller uppdatera dina betalningsmetoder hos Stripe.</p></div><button type="button" class="account-action-button" id="managePaymentMethods">Hantera betalningsmetoder</button><p id="paymentMethodsStatus" role="status" aria-live="polite"></p></div><div id="paymentHistoryList" class="account-payment-list" aria-live="polite">Laddar betalningar...</div></article>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js?v=20261230"></script>
+  <script src="membership-pricing.js?v=20261218"></script>
+  <script src="membership-benefits.js?v=20261214"></script>
+  <script src="booking-membership-pricing.js?v=20261218"></script>
+  <script src="cart.js?v=20261216"></script>
+  <script>
+    const auth = window.auth;
+    const db = window.db;
+    const ownerAdminLink = document.getElementById('ownerAdminLink');
+    const loginForm = document.getElementById('accountLoginForm');
+    const registerForm = document.getElementById('accountRegisterForm');
+    const status = document.getElementById('accountStatus');
+    const registerPassword = document.getElementById('registerPassword');
+    const registerPasswordConfirm = document.getElementById('registerPasswordConfirm');
+    const registerPhone = document.getElementById('registerPhone');
+    const profilePostalCode = document.getElementById('profilePostalCode');
+
+    function setStatus(message, isError = false) { status.textContent = message; status.className = `account-status${isError ? ' account-status--error' : ''}`; }
+    function authError(error) { const messages = { 'auth/email-already-in-use':'E-postadressen används redan.', 'auth/invalid-email':'Ogiltig e-postadress.', 'auth/user-not-found':'Det finns inget konto med den e-postadressen.', 'auth/wrong-password':'Fel lösenord.', 'auth/weak-password':'Lösenordet måste vara minst 6 tecken.', 'auth/too-many-requests':'För många försök. Vänta lite och försök igen.' }; return messages[error.code] || 'Kontot kunde inte öppnas just nu.'; }
+
+    async function isAdminAccount(user) {
+      if (String(user?.email || '').trim().toLowerCase() === '74imadhallaq@gmail.com') return true;
+      if (!user) return false;
+      try { return (await user.getIdTokenResult()).claims.admin === true; }
+      catch (error) { console.warn('Adminstatus kunde inte verifieras.', error); return false; }
+    }
+
+    function renderVehicles(user, planId, savedVehicles) {
+      const plan = window.PRIMA_MEMBERSHIP_CATALOG[planId];
+      const section = document.getElementById('vehicles');
+      if (!plan) { section.hidden = true; return; }
+      const saved = Array.isArray(savedVehicles) ? savedVehicles : [];
+      const form = document.getElementById('vehiclesForm');
+      const fields = document.getElementById('vehiclesFields');
+      const status = document.getElementById('vehiclesStatus');
+      document.getElementById('vehiclesIntro').textContent = `${plan.name} g\u00e4ller f\u00f6r ${plan.maxVehicles === 1 ? '1 bil' : `h\u00f6gst ${plan.maxVehicles} bilar`}. ${saved.length ? '' : 'Du har ingen registrerad bil \u2013 registrera minst en f\u00f6r att kunna boka. '}Tv\u00e4ttarna delas mellan dina registrerade bilar.`;
+      fields.replaceChildren();
+      for (let index = 0; index < plan.maxVehicles; index += 1) {
+        const label = document.createElement('label');
+        label.textContent = plan.maxVehicles === 1 ? 'Registreringsnummer' : `Bil ${index + 1}${index === 0 ? '' : ' (valfri)'}`;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 8;
+        input.autocomplete = 'off';
+        input.placeholder = 'ABC123';
+        input.value = saved[index] || '';
+        label.append(input);
+        fields.append(label);
+      }
+      status.textContent = '';
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const check = window.PRIMA_VALIDATE_VEHICLES(planId, [...fields.querySelectorAll('input')].map(input => input.value), { requireOne: true });
+        if (!check.ok) { status.textContent = check.error; return; }
+        status.textContent = 'Sparar...';
+        try {
+          const idToken = await user.getIdToken();
+          const response = await fetch('https://europe-west1-primabilvard-6c99e.cloudfunctions.net/manageVehicles', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+            body: JSON.stringify({ vehicles: check.vehicles })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || 'Bilarna kunde inte sparas just nu. Försök igen senare eller kontakta oss.');
+          [...fields.querySelectorAll('input')].forEach((input, index) => { input.value = result.vehicles[index] || ''; });
+          status.textContent = 'Dina bilar \u00e4r sparade.';
+        } catch (error) {
+          status.textContent = error.message || 'Bilarna kunde inte sparas.';
+        }
+      };
+      section.hidden = false;
+    }
+
+    async function manageMembershipRequest(user, payload) {
+      const token = await user.getIdToken();
+      const response = await fetch('https://europe-west1-primabilvard-6c99e.cloudfunctions.net/manageMembership', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Medlemskapet kunde inte uppdateras.');
+      return result;
+    }
+
+    async function manageBookingRequest(user, payload) {
+      const token = await user.getIdToken();
+      const response = await fetch('https://europe-west1-primabilvard-6c99e.cloudfunctions.net/manageCustomerBooking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Bokningen kunde inte uppdateras.');
+      return result;
+    }
+
+    async function reauthenticateAccountUser(user, password) {
+      const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
+      await user.reauthenticateWithCredential(credential);
+    }
+
+    function buildMembershipUsageView(planId, membership, bookings, date = new Date()) {
+      const usage = window.PRIMA_MEMBERSHIP_BENEFITS.membershipPeriodUsage({
+        planId,
+        membershipStartedAt: membership.startedAt,
+        date,
+        bookings
+      });
+      const rows = [
+        { group: 'Tvättar', label: 'Komplett in- och utvändig tvätt', state: usage.complete },
+        { group: 'Tvättar', label: 'Utvändig tvätt', state: usage.exterior },
+        ...usage.extras.map(extra => ({ group: 'Tillval', label: extra.label, state: extra.nextPeriod ? null : extra, nextPeriod: extra.nextPeriod }))
+      ];
+      return {
+        period: { ...usage.period, endDate: usage.period.endDate },
+        rows,
+        washRemaining: usage.complete.remaining + usage.exterior.remaining
+      };
+    }
+
+    function renderMembershipUsageCard(target, summary) {
+      target.replaceChildren();
+      target.hidden = !summary.rows.length;
+      if (!summary.rows.length) return;
+      const heading = document.createElement('h3');
+      heading.textContent = `Kvar denna period (t.o.m. ${new Date(`${summary.period.endDate}T00:00:00`).toLocaleDateString('sv-SE')})`;
+      target.append(heading);
+      let previousGroup = '';
+      summary.rows.forEach(row => {
+        if (row.group !== previousGroup) {
+          previousGroup = row.group;
+          const groupHeading = document.createElement('h4');
+          groupHeading.textContent = row.group;
+          target.append(groupHeading);
+        }
+        const item = document.createElement('div');
+        item.className = `membership-usage-row${row.state?.remaining === 0 ? ' membership-usage-row--spent' : ''}`;
+        const label = document.createElement('span');
+        label.className = 'membership-usage-label';
+        label.textContent = row.nextPeriod ? `${row.label} – ingår nästa period` : row.label;
+        const count = document.createElement('strong');
+        count.className = 'membership-usage-count';
+        count.textContent = row.nextPeriod ? '' : row.state.remaining > 0 ? `${row.state.remaining} av ${row.state.included}` : 'Förbrukad';
+        item.append(label, count);
+        if (!row.nextPeriod) {
+          const bar = document.createElement('span');
+          bar.className = 'membership-usage-track';
+          bar.setAttribute('role', 'progressbar');
+          bar.setAttribute('aria-valuemin', '0');
+          bar.setAttribute('aria-valuemax', String(row.state.included));
+          bar.setAttribute('aria-valuenow', String(row.state.included - row.state.remaining));
+          const fill = document.createElement('span');
+          fill.className = 'membership-usage-fill';
+          fill.style.width = `${row.state.included ? ((row.state.included - row.state.remaining) / row.state.included) * 100 : 100}%`;
+          bar.append(fill);
+          item.append(bar);
+        }
+        target.append(item);
+      });
+    }
+
+    document.getElementById('managePaymentMethods').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      const button = document.getElementById('managePaymentMethods');
+      const message = document.getElementById('paymentMethodsStatus');
+      if (!user) { message.textContent = 'Logga in för att hantera dina betalningsmetoder.'; return; }
+      button.disabled = true;
+      message.textContent = 'Öppnar Stripe...';
+      try {
+        const token = await user.getIdToken();
+        const response = await fetch('https://europe-west1-primabilvard-6c99e.cloudfunctions.net/createPaymentMethodPortal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+        });
+        const result = await response.json();
+        if (!response.ok || !result.url) throw new Error(result.error || 'Betalningsmetoderna kunde inte öppnas.');
+        const portal = new URL(result.url);
+        if (portal.protocol !== 'https:' || portal.hostname !== 'billing.stripe.com') throw new Error('Stripe-portalen kunde inte verifieras.');
+        window.location.assign(portal.href);
+      } catch (error) {
+        message.textContent = error.message || 'Betalningsmetoderna kunde inte öppnas.';
+        button.disabled = false;
+      }
+    });
+
+    async function loadCustomerPaymentHistory(user) {
+      const list = document.getElementById('paymentHistoryList');
+      list.textContent = 'Laddar betalningar...';
+      try {
+        const token = await user.getIdToken();
+        const response = await fetch('https://europe-west1-primabilvard-6c99e.cloudfunctions.net/getCustomerPaymentHistory', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Betalningshistoriken kunde inte laddas.');
+        list.replaceChildren();
+        if (!result.payments?.length) {
+          list.textContent = 'Inga betalningar hittades ännu.';
+          return;
+        }
+        const money = amount => `${Number(amount || 0).toLocaleString('sv-SE', { maximumFractionDigits: 2 })} ${String(result.currency || 'SEK').toUpperCase()}`;
+        result.payments.forEach(payment => {
+          const row = document.createElement('article');
+          row.className = 'account-payment-row';
+          const details = document.createElement('div');
+          const title = document.createElement('strong');
+          title.textContent = payment.description || 'Betalning';
+          const meta = document.createElement('span');
+          const rawDate = payment.createdAt?.toDate ? payment.createdAt.toDate() : payment.createdAt ? new Date(payment.createdAt) : null;
+          const date = rawDate && Number.isFinite(rawDate.getTime()) ? rawDate.toLocaleDateString('sv-SE') : '';
+          meta.textContent = `${date}${payment.type ? ` · ${payment.type === 'membership' ? 'Medlemskap' : payment.type === 'product' ? 'Produktköp' : 'Bokning'}` : ''}`;
+          details.append(title, meta);
+          const amount = document.createElement('strong');
+          amount.textContent = `${Number(payment.amount || 0).toLocaleString('sv-SE', { maximumFractionDigits: 2 })} ${String(payment.currency || 'SEK').toUpperCase()}`;
+          row.append(details, amount);
+          if (payment.receiptUrl || payment.invoicePdf) {
+            const receipt = document.createElement('a');
+            receipt.href = payment.receiptUrl || payment.invoicePdf;
+            receipt.target = '_blank';
+            receipt.rel = 'noopener noreferrer';
+            receipt.textContent = 'Kvitto';
+            row.append(receipt);
+          }
+          list.append(row);
+        });
+      } catch (error) {
+        list.textContent = error.message || 'Betalningshistoriken kunde inte laddas.';
+      }
+    }
+
+    document.getElementById('profileDetailsForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return;
+      const name = document.getElementById('profileNameInput').value.trim();
+      const phone = document.getElementById('profilePhoneInput').value.trim();
+      const streetAddress = document.getElementById('profileStreetAddress').value.trim();
+      const postalCode = document.getElementById('profilePostalCode').value.trim();
+      const city = document.getElementById('profileCity').value.trim();
+      const message = document.getElementById('profileDetailsStatus');
+      if (!name) { message.textContent = 'Ange ditt namn.'; return; }
+      const hasAnyAddress = Boolean(streetAddress || postalCode || city);
+      if (hasAnyAddress && (!streetAddress || !/^\d{5}$/.test(postalCode) || !city)) {
+        message.textContent = 'Fyll i gatuadress, femsiffrigt postnummer och ort.';
+        document.getElementById('profilePostalCode').setCustomValidity(/^\d{5}$/.test(postalCode) ? '' : 'Postnumret ska bestå av fem siffror.');
+        document.getElementById('profilePostalCode').reportValidity();
+        return;
+      }
+      document.getElementById('profilePostalCode').setCustomValidity('');
+      try {
+        await user.updateProfile({ displayName: name });
+        const response = await fetch('https://europe-west1-primabilvard-6c99e.cloudfunctions.net/saveCustomerProfile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
+          body: JSON.stringify({ name, phone, streetAddress, postalCode, city })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Profilen kunde inte uppdateras.');
+        document.getElementById('accountGreeting').textContent = `Hej ${name}!`;
+        document.getElementById('profileName').textContent = name;
+        document.getElementById('profilePhoneInput').value = phone;
+        document.getElementById('profileAddressDisplay').textContent = [streetAddress, [postalCode, city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+        message.textContent = result.billingSynced
+          ? 'Profilen är uppdaterad. Faktureringsadressen synkades till Stripe.'
+          : 'Profilen är uppdaterad.';
+      } catch (error) {
+        message.textContent = error.code === 'auth/requires-recent-login' ? 'Logga ut och in igen innan du ändrar profilen.' : error.message || 'Profilen kunde inte uppdateras.';
+      }
+    });
+
+    document.getElementById('emailUpdateForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return;
+      const email = document.getElementById('newAccountEmail').value.trim();
+      const password = document.getElementById('emailCurrentPassword').value;
+      const message = document.getElementById('emailUpdateStatus');
+      try {
+        await reauthenticateAccountUser(user, password);
+        await user.updateEmail(email);
+        await user.sendEmailVerification();
+        await db.collection('customers').doc(user.uid).set({ email, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        document.getElementById('profileEmail').textContent = email;
+        message.textContent = 'E-postadressen är uppdaterad. Kontrollera den nya adressen för verifieringslänken.';
+        document.getElementById('emailCurrentPassword').value = '';
+      } catch (error) {
+        message.textContent = error.code === 'auth/requires-recent-login' || error.code === 'auth/wrong-password'
+          ? 'Lösenordet kunde inte verifieras. Logga in igen och försök på nytt.'
+          : error.code === 'auth/email-already-in-use' ? 'E-postadressen används redan.' : 'E-postadressen kunde inte uppdateras.';
+      }
+    });
+
+    document.getElementById('passwordUpdateForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return;
+      const currentPassword = document.getElementById('passwordCurrentPassword').value;
+      const newPassword = document.getElementById('newAccountPassword').value;
+      const message = document.getElementById('passwordUpdateStatus');
+      try {
+        await reauthenticateAccountUser(user, currentPassword);
+        await user.updatePassword(newPassword);
+        message.textContent = 'Lösenordet är uppdaterat.';
+        event.target.reset();
+      } catch (error) {
+        message.textContent = error.code === 'auth/requires-recent-login' || error.code === 'auth/wrong-password'
+          ? 'Nuvarande lösenord kunde inte verifieras.'
+          : error.code === 'auth/weak-password' ? 'Det nya lösenordet måste vara minst 6 tecken.' : 'Lösenordet kunde inte uppdateras.';
+      }
+    });
+
+    document.getElementById('membershipPlanButton').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      const planId = document.getElementById('membershipPlanSelect').value;
+      const message = document.getElementById('membershipManageMessage');
+      if (!user || !planId) { message.textContent = 'Välj en nivå först.'; return; }
+      const button = document.getElementById('membershipPlanButton');
+      button.disabled = true;
+      message.textContent = 'Uppdaterar medlemskapet...';
+      try {
+        const result = await manageMembershipRequest(user, { action: 'changePlan', planId });
+        message.textContent = result.message || 'Medlemskapet är uppdaterat.';
+        window.location.reload();
+      } catch (error) {
+        message.textContent = error.message;
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('membershipCancelButton').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      const message = document.getElementById('membershipManageMessage');
+      if (!user || document.getElementById('membershipCancelButton').disabled || !confirm('Avsluta medlemskapet? Efter bindningstiden gäller medlemskapet till slutet av den betalda perioden.')) return;
+      const button = document.getElementById('membershipCancelButton');
+      button.disabled = true;
+      message.textContent = 'Registrerar uppsägningen...';
+      try {
+        const result = await manageMembershipRequest(user, { action: 'cancel' });
+        message.textContent = result.message || 'Uppsägningen är registrerad.';
+        window.location.reload();
+      } catch (error) {
+        message.textContent = error.message;
+        button.disabled = false;
+      }
+    });
+
+    document.querySelectorAll('[data-auth-tab]').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-auth-tab]').forEach(tab => tab.classList.toggle('active', tab === button));
+      const register = button.dataset.authTab === 'register';
+      loginForm.hidden = register; registerForm.hidden = !register; setStatus('');
+    }));
+    const requestedAuthTab = new URLSearchParams(window.location.search).get('auth');
+    if (requestedAuthTab === 'register') document.querySelector('[data-auth-tab="register"]')?.click();
+    else if (requestedAuthTab === 'login' || new URLSearchParams(window.location.search).get('membership') === 'login') {
+      document.querySelector('[data-auth-tab="login"]')?.click();
+    }
+
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = loginForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Loggar in...';
+      setStatus('Loggar in...');
+      try {
+        await auth.signInWithEmailAndPassword(loginEmail.value.trim(), loginPassword.value);
+      } catch (error) {
+        setStatus(authError(error), true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Logga in';
+      }
+    });
+    function validatePasswordConfirmation() {
+      const matches = registerPassword.value === registerPasswordConfirm.value;
+      registerPasswordConfirm.setCustomValidity(matches ? '' : 'Lösenorden matchar inte.');
+      return matches;
+    }
+
+    function validatePhoneNumber() {
+      const phone = registerPhone.value.trim();
+      const digits = phone.replace(/\D/g, '');
+      const allowedCharacters = /^[+0-9 ()-]+$/.test(phone);
+      const valid = allowedCharacters && digits.length >= 7 && digits.length <= 15
+        && (!phone.includes('+') || phone.indexOf('+') === 0);
+      registerPhone.setCustomValidity(valid ? '' : 'Ange ett giltigt telefonnummer.');
+      return valid;
+    }
+
+    registerPassword.addEventListener('input', validatePasswordConfirmation);
+    registerPasswordConfirm.addEventListener('input', validatePasswordConfirmation);
+    registerPhone.addEventListener('input', validatePhoneNumber);
+    profilePostalCode.addEventListener('input', () => profilePostalCode.setCustomValidity(''));
+
+    registerForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const name = document.getElementById('registerName').value.trim();
+      const phone = document.getElementById('registerPhone').value.trim();
+      const email = document.getElementById('registerEmail').value.trim();
+      if (!name || !phone || !email) {
+        setStatus('Fyll i namn, telefonnummer och e-postadress.', true);
+        return;
+      }
+      if (!validatePhoneNumber()) {
+        registerPhone.reportValidity();
+        setStatus('Ange ett giltigt telefonnummer.', true);
+        return;
+      }
+      if (!validatePasswordConfirmation()) {
+        registerPasswordConfirm.reportValidity();
+        setStatus('Lösenorden matchar inte.', true);
+        return;
+      }
+
+      setStatus('Skapar konto...');
+      try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        const credential = await auth.createUserWithEmailAndPassword(email, registerPassword.value);
+        await credential.user.updateProfile({ displayName: name });
+        const marketingOptIn = document.getElementById('registerMarketingConsent').checked;
+        await db.collection('customers').doc(credential.user.uid).set({
+          name,
+          phone,
+          email,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          marketingConsent: {
+            email: marketingOptIn,
+            sms: marketingOptIn,
+            source: 'account-registration',
+            version: 1,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }
+        }, { merge: true });
+        setStatus('Kontot är skapat.');
+      } catch (error) {
+        setStatus(authError(error), true);
+      }
+    });
+    passwordReset.addEventListener('click', async () => { const email = loginEmail.value.trim(); if (!email) { setStatus('Ange din e-post först.', true); return; } try { await auth.sendPasswordResetEmail(email); setStatus('Återställningslänk skickad till din e-post.'); } catch (error) { setStatus(authError(error), true); } });
+    logoutButton.addEventListener('click', () => auth.signOut());
+
+    auth.onAuthStateChanged(async user => {
+      accountAuth.hidden = !!user; accountDashboard.hidden = !user;
+      if (ownerAdminLink) {
+        ownerAdminLink.hidden = true;
+        void isAdminAccount(user).then(isAdmin => {
+          if (auth.currentUser === user) ownerAdminLink.hidden = !isAdmin;
+        });
+      }
+      if (!user) return;
+      void loadCustomerPaymentHistory(user);
+      const cancelMembershipBooking = new URLSearchParams(location.search).get('cancelMembershipBooking');
+      if (cancelMembershipBooking) {
+        try {
+          const token = await user.getIdToken();
+          await fetch('https://europe-west1-primabilvard-6c99e.cloudfunctions.net/createMembershipBooking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ cancelBookingId: cancelMembershipBooking })
+          });
+        } catch (error) {
+          console.warn('Cancelled membership checkout could not be released:', error);
+        } finally {
+          history.replaceState(null, '', location.pathname);
+        }
+      }
+      document.getElementById('accountGreeting').textContent = `Hej ${user.displayName || 'där'}!`;
+      document.getElementById('profileName').textContent = user.displayName || 'Kund';
+      document.getElementById('profileEmail').textContent = user.email || '';
+      try {
+        const customerDoc = await db.collection('customers').doc(user.uid).get();
+        const customer = customerDoc.exists ? customerDoc.data() : {};
+        document.getElementById('profileNameInput').value = customer.name || user.displayName || '';
+        document.getElementById('profilePhoneInput').value = customer.phone || '';
+        document.getElementById('profileStreetAddress').value = customer.streetAddress || '';
+        document.getElementById('profilePostalCode').value = customer.postalCode || '';
+        document.getElementById('profileCity').value = customer.city || '';
+        document.getElementById('profileAddressDisplay').textContent = [customer.streetAddress, [customer.postalCode, customer.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+        document.getElementById('newAccountEmail').value = user.email || customer.email || '';
+        const bookingsContainer = document.getElementById('upcomingBookings');
+        if (bookingsContainer && !bookingsContainer.dataset.managementReady) {
+          bookingsContainer.dataset.managementReady = 'true';
+          bookingsContainer.addEventListener('click', async event => {
+            const changeButton = event.target.closest('[data-show-reschedule]');
+            if (changeButton) {
+              const form = bookingsContainer.querySelector(`[data-reschedule-form="${changeButton.dataset.showReschedule}"]`);
+              if (form) form.hidden = !form.hidden;
+              return;
+            }
+            const removeLineButton = event.target.closest('[data-remove-booking-line]');
+            if (removeLineButton) {
+              const label = removeLineButton.dataset.lineLabel || 'den här raden';
+              if (!confirm(`Ta bort ${label} från bokningen? Endast den radens debiterade belopp återbetalas.`)) return;
+              removeLineButton.disabled = true;
+              try {
+                const result = await manageBookingRequest(user, {
+                  action: 'removeLine',
+                  bookingId: removeLineButton.dataset.bookingId,
+                  lineId: removeLineButton.dataset.removeBookingLine
+                });
+                if (result.booking?.refundStatus === 'failed') alert('Raden togs bort men återbetalningen misslyckades. Kontakta oss så hjälper vi dig.');
+                window.location.reload();
+              } catch (error) {
+                alert(error.message);
+                removeLineButton.disabled = false;
+              }
+              return;
+            }
+            const cancelButton = event.target.closest('[data-cancel-booking]');
+            if (!cancelButton || !confirm('Avboka den här tiden? Inkluderade medlemscredits återförs och debiterade rader återbetalas.')) return;
+            cancelButton.disabled = true;
+            try {
+              await manageBookingRequest(user, { action: 'cancel', bookingId: cancelButton.dataset.cancelBooking });
+              window.location.reload();
+            } catch (error) {
+              alert(error.message);
+              cancelButton.disabled = false;
+            }
+          });
+          bookingsContainer.addEventListener('submit', async event => {
+            const form = event.target.closest('[data-reschedule-form]');
+            if (!form) return;
+            event.preventDefault();
+            const message = form.querySelector('[data-reschedule-message]');
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            message.textContent = 'Sparar ny tid...';
+            try {
+              await manageBookingRequest(user, {
+                action: 'reschedule',
+                bookingId: form.dataset.rescheduleForm,
+                date: form.elements.date.value,
+                time: form.elements.time.value
+              });
+              window.location.reload();
+            } catch (error) {
+              message.textContent = error.message;
+              button.disabled = false;
+            }
+          });
+        }
+        try {
+          const paidResult = await db.collection('bookings').where('customerUid', '==', user.uid).get();
+          const bookingDocs = paidResult.docs.map(doc => ({ ...doc.data(), bookingId: doc.id }));
+          const now = new Date();
+          const upcoming = bookingDocs
+            .filter(booking => booking.date)
+            .filter(booking => ['paid', 'member', 'manuell (telefon)'].includes(String(booking.paymentStatus || '').toLowerCase()))
+            .filter(booking => {
+              const date = new Date(booking.sortKey || 0);
+              return Number.isFinite(date.getTime()) && date >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            })
+            .sort((a, b) => Number(a.sortKey || 0) - Number(b.sortKey || 0));
+          if (upcoming.length && bookingsContainer) {
+            bookingsContainer.className = 'account-upcoming-list';
+            const minDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+            bookingsContainer.innerHTML = upcoming.slice(0, 5).map(booking => {
+              const bookingId = String(booking.bookingId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+              const canManage = Number(booking.sortKey || 0) - Date.now() >= 24 * 60 * 60 * 1000;
+              const service = String(booking.serviceLabel || booking.service || 'Tvätt/bokning').replace(/[&<>]/g, '');
+              const date = String(booking.date || '').replace(/[&<>]/g, '');
+              const time = String(booking.time || '').replace(/[&<>]/g, '');
+              const rows = Array.isArray(booking.membershipPricingLines) ? window.PRIMA_BOOKING_PRICING.displayPriceRows(booking.membershipPricingLines) : [];
+              const rowHtml = rows.length ? `<div class="account-booking-price-lines">${rows.map(line => {
+                const lineId = String(line.id || '').replace(/[^a-zA-Z0-9_:-]/g, '');
+                const lineLabel = String(line.label || 'Bokningsrad').replace(/[&<>"']/g, '');
+                const value = line.included ? 'Ingår i ditt medlemskap · 0 kr' : line.quote ? 'Offert' : `${window.PRIMA_FORMAT_KR(line.amountDue)}${line.discountRate ? ` · −${Math.round(line.discountRate * 100)} %` : ''}`;
+                const removeButton = canManage && line.kind !== 'credit' ? `<button type="button" data-booking-id="${bookingId}" data-remove-booking-line="${lineId}" data-line-label="${lineLabel}" aria-label="Ta bort ${lineLabel}">Ta bort rad</button>` : '';
+                return `<div class="account-booking-price-line"><span>${lineLabel}</span><strong>${value}</strong>${removeButton}</div>`;
+              }).join('')}</div>` : '';
+              return `<article class="account-booking-row"><strong>${service}</strong><span>${date} • ${time}</span>${rowHtml}${canManage ? `<div class="account-booking-actions"><button type="button" data-show-reschedule="${bookingId}">Ändra tid</button><button type="button" data-cancel-booking="${bookingId}">Avboka</button></div><form class="account-reschedule-form" data-reschedule-form="${bookingId}" hidden><label>Datum<input type="date" name="date" min="${minDate}" required></label><label>Tid<input type="time" name="time" step="1800" value="${time}" required></label><button type="submit">Spara ny tid</button><p data-reschedule-message role="status"></p></form>` : '<small class="account-booking-locked">Ändring och avbokning stänger 24 timmar före bokningen.</small>'}</article>`;
+            }).join('');
+          }
+        } catch (error) {
+          console.warn('Upcoming bookings could not be loaded:', error);
+        }
+
+        let membership = customer.membership || {};
+        let membershipInfo = null;
+        if (membership.status === 'active') {
+          try {
+            membershipInfo = await manageMembershipRequest(user, { action: 'status' });
+            membership = {
+              ...membership,
+              ...membershipInfo,
+              currentPeriodEnd: membershipInfo.currentPeriodEnd ? new Date(membershipInfo.currentPeriodEnd) : membership.currentPeriodEnd
+            };
+          } catch (error) {
+            console.warn('Medlemsstatus kunde inte synkroniseras.', error);
+          }
+          const currentPeriodEnd = membership.currentPeriodEnd?.toDate?.() || (membership.currentPeriodEnd ? new Date(membership.currentPeriodEnd) : null);
+          if (membership.cancelAtPeriodEnd && currentPeriodEnd && currentPeriodEnd.getTime() <= Date.now()) membership.status = 'inactive';
+        }
+
+        if (membership.status === 'active') {
+          const planId = membership.planId || '';
+          const periodEndDate = membership.currentPeriodEnd?.toDate?.() || (membership.currentPeriodEnd ? new Date(membership.currentPeriodEnd) : null);
+          const periodEndText = periodEndDate && Number.isFinite(periodEndDate.getTime()) ? periodEndDate.toLocaleDateString('sv-SE') : '';
+          membershipStatus.textContent = membership.planName || 'Aktivt medlemskap';
+          const fixedTerm = ['3', '6', '12'].includes(String(membership.period || ''));
+          const installmentPlan = membership.paymentOption === 'installments';
+          membershipMeta.textContent = membership.cancelAtPeriodEnd
+            ? `Ditt medlemskap avslutas ${periodEndText || 'vid den betalda periodens slut'}.`
+            : fixedTerm
+              ? `${installmentPlan ? 'Delbetalas varje månad' : 'Förbetalt medlemskap'} och gäller till ${periodEndText || 'bindningstidens slut'}.`
+              : `Aktivt sedan ${membership.startedAt?.toDate?.().toLocaleDateString('sv-SE') || 'senast betalning'}.${periodEndText ? ` Nästa period börjar efter ${periodEndText}.` : ''}`;
+          const manageControls = document.getElementById('membershipManageControls');
+          const manageMessage = document.getElementById('membershipManageMessage');
+          const planControls = document.getElementById('membershipPlanControls');
+          const cancelButton = document.getElementById('membershipCancelButton');
+          const cancelEligibility = document.getElementById('membershipCancelEligibility');
+          const cancelling = membership.cancelAtPeriodEnd === true;
+          const fixedMembershipTerm = fixedTerm;
+          manageControls.hidden = false;
+          planControls.hidden = fixedMembershipTerm || cancelling;
+          cancelButton.hidden = fixedMembershipTerm || cancelling;
+          const startedAt = membership.startedAt?.toDate?.() || (membership.startedAt ? new Date(membership.startedAt) : null);
+          const minimumTermEnd = membershipInfo?.minimumTermEnd
+            ? new Date(membershipInfo.minimumTermEnd)
+            : startedAt && Number.isFinite(startedAt.getTime())
+            ? new Date(Date.UTC(startedAt.getUTCFullYear(), startedAt.getUTCMonth() + 3, Math.min(startedAt.getUTCDate(), new Date(Date.UTC(startedAt.getUTCFullYear(), startedAt.getUTCMonth() + 4, 0)).getUTCDate())))
+            : null;
+          const minimumTermDate = minimumTermEnd ? minimumTermEnd.toLocaleDateString('sv-SE', { timeZone: 'UTC' }) : '';
+          const canCancelMonthly = !fixedMembershipTerm && !cancelling && Boolean(minimumTermEnd && Date.now() >= minimumTermEnd.getTime());
+          cancelButton.disabled = !canCancelMonthly;
+          cancelEligibility.textContent = !fixedMembershipTerm && !cancelling
+            ? `Du kan avsluta ditt medlemskap tidigast ${minimumTermDate || 'när bindningstiden är slut'}.`
+            : '';
+          manageMessage.textContent = fixedMembershipTerm
+            ? installmentPlan
+              ? `Delbetalningarna fortsätter under bindningstiden. Medlemskapet avslutas automatiskt ${periodEndText ? `den ${periodEndText}` : 'när perioden är slut'}.`
+              : 'Det förbetalda medlemskapet gäller perioden ut. Kontakta oss vid frågor om förlängning.'
+            : cancelling
+              ? 'Planbyte är låst medan uppsägningen väntar.'
+              : 'Uppgradering får en proraterad justering på nästa faktura. Nedgradering gäller direkt.';
+          const planSelect = document.getElementById('membershipPlanSelect');
+          const planOrder = ['start', 'standard', 'plus', 'premium', 'family'];
+          const planNames = Object.fromEntries(Object.entries(window.PRIMA_MEMBERSHIP_CATALOG).map(([id, plan]) => [id, plan.name]));
+          const planPrices = Object.fromEntries(Object.entries(window.PRIMA_MEMBERSHIP_CATALOG).map(([id, plan]) => [id, plan.monthlyPrice]));
+          const currentIndex = planOrder.indexOf(planId);
+          planSelect.innerHTML = '<option value="">Välj medlemsnivå</option>';
+          [currentIndex - 1, currentIndex + 1].filter(index => index >= 0 && index < planOrder.length).forEach(index => {
+            const option = document.createElement('option');
+            option.value = planOrder[index];
+            option.textContent = `${planNames[planOrder[index]]} · ${planPrices[planOrder[index]]} kr/mån`;
+            planSelect.append(option);
+          });
+          renderVehicles(user, planId, customer.vehicles);
+          {
+            let membershipBookings = [];
+            let membershipUsageLoaded = false;
+            try {
+              const [paidResult, pendingResult] = await Promise.allSettled([
+                db.collection('bookings').where('customerUid', '==', user.uid).get(),
+                db.collection('pendingBookings').where('customerUid', '==', user.uid).get()
+              ]);
+              const docs = paidResult.status === 'fulfilled' ? paidResult.value.docs : [];
+              membershipUsageLoaded = paidResult.status === 'fulfilled' && pendingResult.status === 'fulfilled';
+              membershipBookings = docs.map(doc => doc.data());
+              if (pendingResult.status === 'fulfilled') {
+                membershipBookings.push(...pendingResult.value.docs.map(doc => doc.data()));
+              }
+              if (paidResult.status === 'rejected') console.warn('Paid membership bookings could not be loaded:', paidResult.reason);
+              if (pendingResult.status === 'rejected') console.warn('Pending membership bookings could not be loaded:', pendingResult.reason);
+            } catch (error) {
+              console.warn('Membership usage could not be calculated:', error);
+            }
+            const usageCard = document.getElementById('membershipUsage');
+            const membershipBookLink = document.getElementById('membershipBookLink');
+            membershipBookLink.href = 'booking.html?membership=1';
+            if (membershipUsageLoaded) {
+              const summary = buildMembershipUsageView(planId, membership, membershipBookings);
+              renderMembershipUsageCard(usageCard, summary);
+              membershipBookLink.hidden = summary.washRemaining === 0;
+            } else {
+              usageCard.hidden = false;
+              usageCard.textContent = 'Medlemskvoter kunde inte hämtas. Ladda om sidan innan du bokar.';
+              membershipBookLink.hidden = true;
+            }
+          }
+        } else {
+          membershipStatus.textContent = 'Inget aktivt medlemskap';
+          membershipMeta.textContent = 'Välj en plan för att börja.';
+          document.getElementById('membershipManageControls').hidden = true;
+          document.getElementById('membershipUsage').replaceChildren();
+          document.getElementById('vehicles').hidden = true;
+          document.getElementById('membershipUsage').hidden = true;
+          document.getElementById('membershipBookLink').hidden = true;
+        }
+      } catch (error) { console.warn('Kunddata kunde inte läsas.', error); }
+    });
+  </script>
+</body>
+</html>

@@ -1,12 +1,13 @@
 const OWNER_LOGIN_REDIRECT = 'index.html';
+const OWNER_EMAILS = new Set(['74imadhallaq@gmail.com', 'mido@gmail.com']);
 
 const SERVICE_LABELS = {
   'basic': 'Utvändig Handtvätt',
   'interior-wash': 'Invändig Tvätt',
   'premium': 'Komplett In- & Utvändig Tvätt',
   'inout': 'In- & Utvändig Tvätt Med Säten',
-  'interior': 'Hel Glans',
-  'full': 'Fullservice Rekond',
+  'interior': 'Rekond',
+  'full': 'Hel Rekond',
   'ceramic': 'Keramiskt Lackskydd',
   'upholstery-2': 'Endast Klädseltvätt (2 säten)',
   'upholstery-5': 'Endast Klädseltvätt (5 säten)',
@@ -100,6 +101,7 @@ const SERVICE_DURATIONS = {
 
 // Speglar EXTRAS_CATALOG i script.js (priser och tider).
 const EXTRAS_CATALOG = [
+  { id: 'wax', label: 'Vax', price: 100, minutes: 0 },
   { id: 'quick-wax', label: 'Snabbvax', price: 100, minutes: 0 },
   { id: 'paint-polish', label: 'Lackpolering', price: { small: 1200, medium: 1300, large: 1400 }, minutes: 120, hideFor: ['full', 'ceramic'], sizedOnly: true },
   { id: 'asphalt', label: 'Asfaltborttagning', price: 299, minutes: 30 },
@@ -146,7 +148,10 @@ function updateOwnerExtrasLabel() {
   const toggle = document.getElementById('ownerExtrasToggle');
   if (!toggle) return;
   const count = getSelectedOwnerExtras().length;
-  toggle.textContent = count ? `${count} tillval valda` : 'Tillval (valfritt)';
+  const label = toggle.querySelector('span');
+  const summary = toggle.querySelector('strong') || toggle.querySelector('#ownerExtrasSummary');
+  if (label) label.textContent = 'Tillval';
+  if (summary) summary.textContent = count ? `${count} tillval valt` : 'Välj tillval';
 }
 
 function updateOwnerExtrasAvailability() {
@@ -173,7 +178,8 @@ function renderOwnerExtras() {
     list.hidden = true;
     toggle?.setAttribute('aria-expanded', 'false');
   };
-  toggle?.addEventListener('click', () => {
+  toggle?.addEventListener('click', event => {
+    event.stopPropagation();
     list.hidden = !list.hidden;
     toggle.setAttribute('aria-expanded', String(!list.hidden));
   });
@@ -213,6 +219,77 @@ function renderOwnerExtras() {
 }
 
 let cachedBookings = [];
+
+const OWNER_MEMBERSHIP_LABELS = {
+  start: 'Prima Start',
+  standard: 'Prima Standard',
+  plus: 'Prima Plus',
+  family: 'Prima Family',
+  premium: 'Prima Premium'
+};
+
+function membershipPlanLabel(customer) {
+  const membership = customer.membership || {};
+  if (membership.status !== 'active') return 'Ingen aktiv plan';
+  return OWNER_MEMBERSHIP_LABELS[membership.planId] || membership.planName || 'Medlem';
+}
+
+async function loadOwnerMemberOverview() {
+  const list = document.getElementById('ownerMemberList');
+  const search = document.getElementById('memberSearchInput');
+  const toggle = document.getElementById('ownerMemberToggle');
+  const content = document.getElementById('ownerMemberContent');
+  const chevron = document.getElementById('ownerMemberChevron');
+  const countLabel = document.getElementById('ownerMemberCount');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!isOpen));
+    if (content) content.hidden = isOpen;
+    if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+  });
+  if (!list) return;
+
+  async function render(query = '') {
+    if (!countLabel) return;
+    countLabel.textContent = 'Laddar registrerade kunder...';
+    try {
+      const token = await window.auth.currentUser.getIdToken();
+      const endpoint = 'https://europe-west1-primabilvard-6c99e.cloudfunctions.net/listRegisteredCustomers';
+      const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Kundlistan kunde inte laddas.');
+      const customers = Array.isArray(result.customers) ? result.customers : [];
+      const term = query.trim().toLowerCase();
+      const filtered = term ? customers.filter(customer => [customer.name, customer.email, customer.phone, customer.streetAddress, customer.postalCode, customer.city].join(' ').toLowerCase().includes(term)) : customers;
+      const activeMembers = customers.filter(customer => customer.membership?.status === 'active').length;
+      const owners = customers.filter(customer => customer.isOwner).length;
+      countLabel.textContent = `${customers.length} registrerade kunder • ${activeMembers} med aktiv plan • ${owners} admin/ägare`;
+      list.innerHTML = filtered.map(customer => {
+        const membership = membershipPlanLabel(customer);
+        const isMember = customer.membership?.status === 'active';
+        const isOwner = customer.isOwner === true;
+        const border = isOwner ? '1px solid rgba(243,201,107,.65)' : isMember ? '1px solid rgba(168,130,255,.45)' : '1px solid var(--border)';
+        const badge = isOwner ? 'background:#b58a22;color:#fff' : isMember ? 'background:#5d4589;color:#fff' : 'background:#333;color:#cbd5e1';
+        const role = isOwner ? 'Ägare/Admin' : membership;
+        const address = [customer.streetAddress, [customer.postalCode, customer.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+        const consent = customer.marketingConsent;
+        const consentText = consent
+          ? `E-post: ${consent.email === true ? 'Ja' : 'Nej'} · SMS: ${consent.sms === true ? 'Ja' : 'Nej'}`
+          : 'Ej registrerat';
+        return `<article style="min-width:0;padding:16px;border:${border};border-radius:10px;background:#151515;"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;min-width:0;"><div style="min-width:0;"><strong style="display:block;color:var(--text-primary);font-size:.95rem;overflow-wrap:anywhere;">${escapeHtml(customer.name || 'Namnlös kund')}</strong><span style="display:block;color:var(--text-secondary);font-size:.78rem;margin-top:3px;overflow-wrap:anywhere;">${escapeHtml(customer.email || '-')}</span></div><span style="flex:0 0 auto;padding:5px 8px;border-radius:999px;font-size:.68rem;font-weight:800;${badge}">${escapeHtml(role)}</span></div><p style="margin:12px 0 0;color:var(--text-secondary);font-size:.82rem;overflow-wrap:anywhere;">Telefon: ${escapeHtml(customer.phone || '-')}</p><p style="margin:6px 0 0;color:var(--text-secondary);font-size:.82rem;overflow-wrap:anywhere;">Adress: ${escapeHtml(address || 'Ej angiven')}</p><p style="margin:6px 0 0;color:var(--text-secondary);font-size:.78rem;overflow-wrap:anywhere;">Accepterat reklam: ${escapeHtml(consentText)}</p></article>`;
+      }).join('') || '<p style="grid-column:1/-1;color:var(--text-secondary);margin:0;">Inga kunder hittades.</p>';
+    } catch (error) {
+      console.error('Customer overview load error:', error);
+      countLabel.textContent = 'Kundlistan kunde inte laddas';
+      list.innerHTML = `<p style="grid-column:1/-1;color:#ff9e9e;margin:0;">${escapeHtml(error.message || 'Kontrollera behörighet och nätverk.')}</p>`;
+    }
+  }
+
+  await render();
+  search?.addEventListener('input', () => render(search.value));
+}
+
 let blockedDateIds = new Set();
 let blockedTimeIds = new Set();
 let unsubscribeBookings = null;
@@ -223,6 +300,37 @@ function canUseFirestore() {
 
 function canUseAuth() {
   return !!(window.auth && typeof window.auth.signInWithEmailAndPassword === 'function');
+}
+
+function waitForInitialAuthState() {
+  if (window.auth.currentUser) return Promise.resolve(window.auth.currentUser);
+  return new Promise(resolve => {
+    let unsubscribe = () => {};
+    unsubscribe = window.auth.onAuthStateChanged(
+      user => {
+        unsubscribe();
+        resolve(user);
+      },
+      error => {
+        console.error('Firebase auth state restore failed:', error);
+        unsubscribe();
+        resolve(null);
+      }
+    );
+  });
+}
+
+async function isAuthorizedOwner(user) {
+  if (!user) return false;
+  const email = String(user.email || '').trim().toLowerCase();
+  if (OWNER_EMAILS.has(email)) return true;
+  try {
+    const token = await user.getIdTokenResult();
+    return token.claims.admin === true;
+  } catch (error) {
+    console.warn('Could not verify admin claim:', error);
+    return false;
+  }
 }
 
 function readLegacyBookings(key) {
@@ -382,12 +490,16 @@ async function ensureOwnerAccess() {
     return false;
   }
 
-  if (window.auth.currentUser) {
-    if (hasValidOwnerSession()) return true;
-    try {
-      await window.auth.signOut();
-    } catch (_) {}
-    clearOwnerSession();
+  const currentUser = await waitForInitialAuthState();
+  if (currentUser) {
+    if (!(await isAuthorizedOwner(currentUser))) {
+      clearOwnerSession();
+      alert('Det här kontot saknar ägarbehörighet.');
+      window.location.href = OWNER_LOGIN_REDIRECT;
+      return false;
+    }
+    setOwnerSession();
+    return true;
   }
 
   while (true) {
@@ -404,7 +516,13 @@ async function ensureOwnerAccess() {
 
     try {
       await window.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-      await window.auth.signInWithEmailAndPassword(credentials.email, credentials.password);
+      const credential = await window.auth.signInWithEmailAndPassword(credentials.email, credentials.password);
+      if (!(await isAuthorizedOwner(credential.user))) {
+        await window.auth.signOut();
+        clearOwnerSession();
+        alert('Kontot är inloggat men saknar ägarbehörighet. Kontakta en administratör.');
+        continue;
+      }
       setOwnerSession();
       alert('✓ Inloggning lyckad!');
       return true;
@@ -565,6 +683,13 @@ async function saveBooking(booking) {
 
 async function deleteBooking(id) {
   if (!canUseFirestore()) throw new Error('Firestore unavailable');
+  const existingBooking = cachedBookings.find(booking => String(booking.id) === String(id));
+  const hasCompletedMemberBenefits = (existingBooking?.membershipBenefitStatus === 'completed' || existingBooking?.membershipWashStatus === 'completed') &&
+    (Number(existingBooking.membershipCredit || 0) > 0 || Number(existingBooking.membershipWaxCreditCount || 0) + Number(existingBooking.membershipQuickSealCreditCount || 0) + Number(existingBooking.membershipSteamCreditCount || 0) > 0);
+  if (hasCompletedMemberBenefits) {
+    alert('Bokningen innehåller redan utförda medlemsförmåner och kan inte tas bort ur förbrukningshistoriken.');
+    return;
+  }
 
   await Promise.all([
     window.db.collection('bookings').doc(String(id)).delete(),
@@ -579,6 +704,32 @@ async function deleteBooking(id) {
     });
   } catch (_) {}
   renderBookingsTable();
+}
+
+async function markBookingBenefitsCompleted(id) {
+  if (!canUseFirestore()) throw new Error('Firestore unavailable');
+  const booking = cachedBookings.find(item => String(item.id) === String(id));
+  const completedAt = new Date().toISOString();
+  const update = { membershipBenefitsUsedAt: completedAt };
+  if (Number(booking?.membershipCredit || 0) > 0) update.membershipWashStatus = 'completed';
+  if (Number(booking?.membershipWaxCreditCount || 0) + Number(booking?.membershipQuickSealCreditCount || 0) + Number(booking?.membershipSteamCreditCount || 0) > 0) update.membershipBenefitStatus = 'completed';
+  await window.db.collection('bookings').doc(String(id)).update(update);
+  if (booking) {
+    Object.assign(booking, update);
+  }
+  renderBookingsTable();
+}
+
+async function isMemberBooking(booking) {
+  const uid = String(booking.customerUid || '').trim();
+  if (!uid || !window.db) return false;
+  try {
+    const snapshot = await window.db.collection('customers').doc(uid).get();
+    return snapshot.exists && snapshot.data()?.membership?.status === 'active';
+  } catch (error) {
+    console.warn('Membership status could not be checked:', error);
+    return false;
+  }
 }
 
 function renderBookingsTable() {
@@ -605,6 +756,7 @@ function renderBookingsTable() {
     if (searchTerm && !searchableText.includes(searchTerm)) return false;
     if (statusFilter === 'paid-manual'
       && paymentStatus !== 'paid'
+      && paymentStatus !== 'member'
       && bookingSource !== 'manual') return false;
     if (statusFilter === 'online' && bookingSource !== 'online') return false;
     if (statusFilter === 'manual' && bookingSource !== 'manual') return false;
@@ -624,6 +776,16 @@ function renderBookingsTable() {
     const extrasHtml = getBookingExtras(b).length
       ? getBookingExtras(b).map(extra => `<span class="booking-extra-tag">${escapeHtml(extra.label)}</span>`).join(' ')
       : '-';
+    const hasReservedWash = Number(b.membershipCredit || 0) > 0 && b.paymentStatus !== 'cancelled' && !['completed', 'released'].includes(b.membershipWashStatus);
+    const hasReservedExtras = b.membershipBenefitStatus === 'reserved' && Number(b.membershipWaxCreditCount || 0) + Number(b.membershipQuickSealCreditCount || 0) + Number(b.membershipSteamCreditCount || 0) > 0;
+    const hasReservedMemberUsage = hasReservedWash || hasReservedExtras;
+    const benefitStatusHtml = hasReservedMemberUsage
+      ? `<button class="membership-benefit-complete-btn" data-id="${escapeHtml(b.id)}" aria-label="Markera inkluderade medlemsförmåner som utförda" style="background:#27734c;padding:6px 10px;border-radius:6px;border:none;color:#fff;cursor:pointer;margin-right:6px;">Utförd</button>`
+      : b.membershipBenefitStatus === 'completed' || b.membershipWashStatus === 'completed' ? '<span style="color:#8fdbb2;margin-right:8px;">Förmåner utförda</span>' : '';
+    const chargedAmount = Number.isFinite(Number(b.amountPaid)) ? Number(b.amountPaid) : Number(b.price || 0);
+    const paymentDetail = b.amountPaid != null && Number(b.amountPaid) !== Number(b.price)
+      ? `${chargedAmount.toLocaleString('sv-SE')} kr debiterat · ${Number(b.price || 0).toLocaleString('sv-SE')} kr ordinarie`
+      : `${chargedAmount.toLocaleString('sv-SE')} kr`;
     tr.innerHTML = `
       <td data-label="Namn" style="${cell}">${escapeHtml(b.name)}</td>
       <td data-label="E-post" style="${cell}">${escapeHtml(b.email || '-')}</td>
@@ -634,15 +796,27 @@ function renderBookingsTable() {
       <td data-label="Storlek" style="${cell}">${escapeHtml(b.size || '-')}</td>
       <td data-label="Datum" style="${cell}">${escapeHtml(b.date || '-')}</td>
       <td data-label="Tid" style="${cell}">${escapeHtml(b.time || '-')}</td>
-      <td data-label="Betalning" style="${cell}"><span style="background:#3d3d00;padding:4px 8px;border-radius:4px;font-size:0.85rem;">${escapeHtml(b.paymentStatus || 'Pending')} - ${b.price ? b.price + ' kr' : '-'}</span></td>
+      <td data-label="Betalning" style="${cell}"><span style="background:#3d3d00;padding:4px 8px;border-radius:4px;font-size:0.85rem;">${escapeHtml(b.paymentStatus || 'Pending')} - ${escapeHtml(paymentDetail)}</span></td>
       <td data-label="Hemhämtning" style="${cell}">${b.pickup ? ('🚗 ' + escapeHtml(b.pickupAddress || '-')) : '-'}</td>
-      <td data-label="" style="padding:10px;border-bottom:1px solid var(--border);"><button class="delete-btn" data-id="${b.id}" style="background:#aa3333;padding:6px 10px;border-radius:6px;border:none;color:#fff;cursor:pointer;">Ta bort</button></td>
+      <td data-label="" style="padding:10px;border-bottom:1px solid var(--border);">${benefitStatusHtml}<button class="delete-btn" data-id="${escapeHtml(b.id)}" style="background:#aa3333;padding:6px 10px;border-radius:6px;border:none;color:#fff;cursor:pointer;">Ta bort</button></td>
     `;
     tbody.appendChild(tr);
   });
 
   tbody.querySelectorAll('.delete-btn').forEach(btn => {
     btn.addEventListener('click', () => deleteBooking(btn.dataset.id));
+  });
+  tbody.querySelectorAll('.membership-benefit-complete-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        await markBookingBenefitsCompleted(btn.dataset.id);
+      } catch (error) {
+        console.error('Membership benefits could not be marked completed:', error);
+        alert('Tillvalen kunde inte markeras som utförda. Kontrollera din behörighet och försök igen.');
+        btn.disabled = false;
+      }
+    });
   });
 }
 
@@ -1004,6 +1178,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const ownerSection = document.querySelector('.owner-section');
   if (ownerSection) ownerSection.style.display = 'block';
+  await loadOwnerMemberOverview();
 
   // Keep manual booking above bookings without rewriting the whole HTML.
   const sectionCards = ownerSection ? ownerSection.querySelectorAll(':scope > div') : [];

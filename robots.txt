@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /owner.html
+Disallow: /account.html
+Disallow: /cancel.html
+Disallow: /success.html
+Disallow: /product-cancel.html
+Disallow: /product-success.html
 
 Sitemap: https://primabilvard.com/sitemap.xml

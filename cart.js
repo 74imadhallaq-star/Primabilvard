@@ -28,7 +28,8 @@
     });
   }
 
-  const money = value => `${Number(value || 0).toLocaleString('sv-SE')} kr`;
+  const money = value => window.PRIMA_FORMAT_KR ? window.PRIMA_FORMAT_KR(value) : `${Number(value || 0).toLocaleString('sv-SE')} kr`;
+  const memberPrice = (amount, rate) => window.PRIMA_MEMBER_PRICE ? window.PRIMA_MEMBER_PRICE(amount, rate) : Number(amount || 0);
   const escapeHtml = value => String(value ?? '').replace(/[&<>\"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]));
 
   function ensureSharedDrawer() {
@@ -38,7 +39,7 @@
         <div class="shared-cart-header"><div><p class="shared-cart-eyebrow">Din beställning</p><h2>Varukorg</h2></div><button type="button" class="shared-cart-close" data-cart-close aria-label="Stäng varukorg">×</button></div>
         <div class="shared-cart-items" data-shared-cart-items></div>
         <div class="shared-cart-total"><span>Summa produkter</span><strong data-shared-cart-total>0 kr</strong></div>
-        <p class="shared-cart-note">Frakt eller upphämtning väljs i kassan.</p>
+        <p class="shared-cart-note">Beställningar hämtas hos Prima Bilvård.</p>
         <button type="button" class="shared-cart-checkout" data-shared-cart-checkout disabled>Gå till kassan</button>
       </aside><div class="shared-cart-backdrop" data-cart-close></div>`);
   }
@@ -56,13 +57,17 @@
     const itemsNode = document.querySelector('[data-shared-cart-items]');
     if (!itemsNode) return;
     const cart = readCart();
-    itemsNode.innerHTML = cart.length ? cart.map(item => `
+    const discountRate = Number(window.membershipDiscountRate || 0);
+    itemsNode.innerHTML = cart.length ? cart.map(item => {
+      const discountedPrice = memberPrice(item.price, discountRate);
+      return `
       <div class="shared-cart-line">
         ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="">` : '<span class="shared-cart-line-placeholder" aria-hidden="true"></span>'}
-        <div><h3>${escapeHtml(item.name)}</h3><p>${money(item.price)} / st</p><div class="shared-cart-quantity"><button type="button" data-shared-decrease="${escapeHtml(item.id)}" aria-label="Minska antal">−</button><span>${item.quantity}</span><button type="button" data-shared-increase="${escapeHtml(item.id)}" aria-label="Öka antal">+</button></div><button type="button" class="shared-cart-remove" data-shared-remove="${escapeHtml(item.id)}">Ta bort</button></div>
-        <strong>${money(item.price * item.quantity)}</strong>
-      </div>`).join('') : '<div class="shared-cart-empty">Din varukorg är tom.</div>';
-    const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        <div><h3>${escapeHtml(item.name)}</h3><p>${discountRate ? `<del>${money(item.price)}</del> ${money(discountedPrice)} / st · −${Math.round(discountRate * 100)} % med ${window.membershipPlanName || 'medlemskap'}` : `${money(item.price)} / st`}</p><div class="shared-cart-quantity"><button type="button" data-shared-decrease="${escapeHtml(item.id)}" aria-label="Minska antal">−</button><span>${item.quantity}</span><button type="button" data-shared-increase="${escapeHtml(item.id)}" aria-label="Öka antal">+</button></div><button type="button" class="shared-cart-remove" data-shared-remove="${escapeHtml(item.id)}">Ta bort</button></div>
+        <strong>${money(discountedPrice * item.quantity)}</strong>
+      </div>`;
+    }).join('') : '<div class="shared-cart-empty">Din varukorg är tom.</div>';
+    const total = Math.round(cart.reduce((sum, item) => sum + memberPrice(item.price, discountRate) * 100 * item.quantity, 0)) / 100;
     const totalNode = document.querySelector('[data-shared-cart-total]');
     if (totalNode) totalNode.textContent = money(total);
     const checkout = document.querySelector('[data-shared-cart-checkout]');
@@ -84,7 +89,8 @@
     if (button) { button.disabled = true; button.textContent = 'Förbereder kassan...'; }
     try {
       const endpoint = window.PRODUCT_CHECKOUT_ENDPOINT || 'https://europe-west1-primabilvard-6c99e.cloudfunctions.net/createProductCheckout';
-      const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(item => ({ id: item.id, quantity: item.quantity })) }) });
+      const user = window.auth?.currentUser;
+      const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(user ? { Authorization: `Bearer ${await user.getIdToken()}` } : {}) }, body: JSON.stringify({ items: cart.map(item => ({ id: item.id, quantity: item.quantity })) }) });
       const result = await response.json();
       if (!response.ok || !result.url) throw new Error(result.error || 'Checkout kunde inte startas');
       window.location.href = result.url;
@@ -130,11 +136,12 @@
     const hamburger = document.getElementById('hamburger');
     const navMenu = document.getElementById('navMenu');
     const navOverlay = document.getElementById('navOverlay');
-    if (!hamburger || !navMenu) return;
+    if (!hamburger || !navMenu || hamburger.dataset.menuBound === 'true') return;
 
     function openMenu() {
       hamburger.classList.add('open');
       navMenu.classList.add('open');
+      hamburger.setAttribute('aria-expanded', 'true');
       if (navOverlay) navOverlay.classList.add('active');
       document.body.style.overflow = 'hidden';
     }
@@ -142,6 +149,7 @@
     function closeMenu() {
       hamburger.classList.remove('open');
       navMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
       if (navOverlay) navOverlay.classList.remove('active');
       document.body.style.overflow = '';
     }
@@ -151,6 +159,9 @@
     });
     if (navOverlay) navOverlay.addEventListener('click', closeMenu);
     navMenu.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', closeMenu));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navMenu.classList.contains('open')) closeMenu();
+    });
   }
 
   function bindButtons() {
@@ -172,6 +183,32 @@
       updateBadges();
     }
 
+    function bindMembershipDiscount() {
+      if (!window.auth || !window.db) return;
+      window.auth.onAuthStateChanged(async user => {
+        let rate = 0;
+        if (user) {
+          try {
+            const snapshot = await window.db.collection('customers').doc(user.uid).get();
+            const membership = snapshot.exists ? snapshot.data()?.membership : null;
+            window.__primaMembershipDoc = membership;
+            rate = window.PRIMA_MEMBERSHIP_DISCOUNT_RATE?.(membership) || 0;
+          } catch (error) {
+            console.warn('Cart membership discount could not be loaded:', error);
+          }
+        }
+        window.membershipDiscountRate = rate;
+        window.primaMembership = rate ? window.__primaMembershipDoc : null;
+        window.membershipPlanName = rate ? window.PRIMA_MEMBERSHIP_CATALOG?.[window.__primaMembershipDoc?.planId]?.name || '' : '';
+        window.dispatchEvent(new Event('membershipDiscountChanged'));
+      });
+    }
+    if (window.firebaseReady) {
+      window.firebaseReady.then(bindMembershipDiscount).catch(error => console.warn('Cart Firebase initialization failed:', error));
+    } else {
+      bindMembershipDiscount();
+    }
+
     bindHamburgerMenu();
   }
 
@@ -181,5 +218,8 @@
       updateBadges();
       renderSharedDrawer();
     }
+  });
+  window.addEventListener('membershipDiscountChanged', () => {
+    if (!document.body.hasAttribute('data-no-cart')) renderSharedDrawer();
   });
 })();

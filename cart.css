@@ -17,7 +17,7 @@
 .site-cart-button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border: 1px solid rgba(255,255,255,0.15); border-radius: 7px; color: #fff; background: rgba(255,255,255,0.06); cursor: pointer; font: 600 0.95rem 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.3s ease; }
 .site-cart-button:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
 .site-cart-button b { min-width: 19px; padding: 2px 6px; border-radius: 999px; color: #111; background: #d8a451; text-align: center; font-size: .72rem; font-weight: 800; }
-.shared-cart-drawer { position: fixed; z-index: 300; top: 0; right: 0; width: min(430px, 100%); height: 100vh; padding: 28px; display: flex; flex-direction: column; color: #fff; background: #111820; box-shadow: -14px 0 40px rgba(0,0,0,.45); transform: translateX(102%); transition: transform .25s ease; }
+.shared-cart-drawer { position: fixed; z-index: 300; top: 0; right: 0; width: min(430px, 100%); height: 100vh; padding: 28px; display: flex; flex-direction: column; color: #fff; background: #111820; box-shadow: -14px 0 40px rgba(0,0,0,.45); transform: translateX(110%); transition: transform .25s ease; }
 .shared-cart-drawer.is-open { transform: translateX(0); }
 .shared-cart-backdrop { position: fixed; z-index: 290; inset: 0; display: none; background: rgba(0,0,0,.62); }
 .shared-cart-drawer.is-open + .shared-cart-backdrop { display: block; }

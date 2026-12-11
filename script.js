@@ -165,8 +165,8 @@ const SERVICE_LABELS = {
   'interior-wash': 'Invändig Tvätt',
   'premium': 'Komplett In- & Utvändig Tvätt',
   'inout': 'In- & Utvändig Tvätt Med Säten',
-  'interior': 'Hel Glans',
-  'full': 'Fullservice Rekond',
+  'interior': 'Rekond',
+  'full': 'Hel Rekond',
   'ceramic': 'Keramiskt Lackskydd',
   'upholstery-2': 'Endast Klädseltvätt (2 säten)',
   'upholstery-5': 'Endast Klädseltvätt (5 säten)',
@@ -196,7 +196,8 @@ const DYNAMIC_CHECKOUT_SERVICES = [...FIXED_PRICE_WASH_SERVICES, 'asphalt-remova
 
 // Tillval som kan läggas till på en bokning. Priser och tider är preliminära och justeras här (spegla ändringar i index.js).
 const EXTRAS_CATALOG = [
-  { id: 'quick-wax', category: 'Utvändigt', label: 'Snabbvax', description: 'Snabb vaxning för extra glans och skydd', price: 100, minutes: 0, hideFor: ['interior', 'full', 'ceramic'] },
+  { id: 'wax', category: 'Utvändigt', label: 'Vax', description: 'Vaxbehandling för extra glans och skydd', price: 100, minutes: 0, hideFor: ['interior', 'full', 'ceramic'] },
+  { id: 'quick-wax', category: 'Utvändigt', label: 'Snabbvax', description: 'Snabbförsegling med extra glans och skydd', price: 100, minutes: 0, hideFor: ['interior', 'full', 'ceramic'] },
   { id: 'paint-polish', category: 'Utvändigt', label: 'Lackpolering', description: 'Polering av bilens lack för extra glans och en jämnare finish', price: { small: 1200, medium: 1300, large: 1400 }, minutes: 120, hideFor: ['full', 'ceramic'], sizedOnly: true },
   { id: 'asphalt', category: 'Utvändigt', label: 'Asfaltborttagning', description: 'Tar bort asfalt och tjärfläckar', price: 299, minutes: 30, hideFor: ['asphalt-removal'] },
   { id: 'lights-2', category: 'Utvändigt', group: 'lights', label: 'Polering av lyktor (2 st)', description: 'Klarare ljus och fräschare utseende', price: 399, minutes: 20, hideFor: ['headlight-2', 'headlight-4'] },
@@ -953,7 +954,7 @@ function updateSeatAddonVisibility() {
   if (help) {
     help.textContent = show
       ? 'Tillval aktivt för vald tjänst.'
-      : 'Välj Hel Glans, Fullservice Rekond eller Keramiskt Lackskydd för att aktivera tillval.';
+      : 'Välj Rekond, Hel Rekond eller Keramiskt Lackskydd för att aktivera tillval.';
   }
 
   if (!show) {
@@ -1015,12 +1016,11 @@ function handleServiceChange() {
   updateCalendarHint();
 }
 
-// Scroll to services section
+// Boka öppnar den separata bokningsguiden direkt.
 const bookBtn = document.getElementById('bookBtn');
 if (bookBtn) {
   bookBtn.addEventListener('click', () => {
-    const servicesSection = document.getElementById('services');
-    if (servicesSection) servicesSection.scrollIntoView({ behavior: 'smooth' });
+    window.location.href = 'booking.html';
   });
 }
 
@@ -1180,14 +1180,18 @@ function getStripeCheckoutUrl(paymentLink, bookingId) {
 const BOOKING_CHECKOUT_ENDPOINT = window.BOOKING_CHECKOUT_ENDPOINT || 'https://europe-west1-primabilvard-6c99e.cloudfunctions.net/createBookingCheckout';
 
 async function createDynamicBookingCheckout(bookingId) {
+  const user = window.auth?.currentUser;
   const response = await fetch(BOOKING_CHECKOUT_ENDPOINT, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(user ? { Authorization: `Bearer ${await user.getIdToken()}` } : {})
+    },
     body: JSON.stringify({ bookingId })
   });
   const result = await response.json();
-  if (!response.ok || !result.url) throw new Error(result.error || 'Betalningen kunde inte startas.');
-  return result.url;
+  if (!response.ok || (!result.url && !result.confirmed)) throw new Error(result.error || 'Betalningen kunde inte startas.');
+  return result;
 }
 
 function updateStripePayButton() {
@@ -1350,6 +1354,8 @@ if (bookingForm) bookingForm.addEventListener('submit', async function(e) {
   const addonLabel = addonParts.join(' + ');
   const booking = {
     id: Date.now(),
+    customerUid: window.auth?.currentUser?.uid || null,
+    customerEmail: window.auth?.currentUser?.email || email,
     name,
     email,
     phone,
@@ -1418,8 +1424,39 @@ async function savePendingBooking(booking) {
   }
 }
 
+async function saveWizardCustomerDetails(booking) {
+  const user = window.auth?.currentUser;
+  if (!user || !canUseFirestore()) return;
+  try {
+    const customerRef = window.db.collection('customers').doc(user.uid);
+    const snapshot = await customerRef.get();
+    const details = {
+      name: booking.name,
+      email: booking.email,
+      phone: booking.phone,
+      registration: booking.registration,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if (snapshot.exists) {
+      await customerRef.set(details, { merge: true });
+    } else {
+      await customerRef.set({
+        ...details,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+  } catch (error) {
+    console.warn('Customer booking details could not be saved:', error);
+  }
+}
+
 function setPendingBookingCookie(bookingId) {
   document.cookie = `pendingBookingId=${encodeURIComponent(String(bookingId))}; Path=/; Max-Age=1800; SameSite=Lax`;
+}
+
+function clearPendingBookingCookie() {
+  document.cookie = 'pendingBookingId=; Path=/; Max-Age=0; SameSite=Lax';
+  sessionStorage.removeItem('pendingBooking');
 }
 
 function loadBookings() {
@@ -1925,7 +1962,7 @@ function ensureAdStyles() {
       text-transform: uppercase;
       margin-top: 16px;
       transition: all 0.3s;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 15px rgba(90, 122, 255, 0.2);
       letter-spacing: 0.5px;
       width: 100%;
     }
@@ -2422,6 +2459,8 @@ document.addEventListener('DOMContentLoaded', async function() {
 
       const manualBooking = {
         id: Date.now() + Math.floor(Math.random() * 1000),
+        customerUid: window.auth?.currentUser?.uid || null,
+        customerEmail: window.auth?.currentUser?.email || email,
         name,
         email,
         phone,
@@ -2727,6 +2766,12 @@ document.addEventListener('DOMContentLoaded', async function() {
   // ===== BOOKING WIZARD =====
   const wizardData = {
     currentStep: 1,
+    membershipMode: new URLSearchParams(window.location.search).get('membership') === '1',
+    membershipPlanId: '',
+    membershipPeriod: '',
+    membershipStartedAt: null,
+    membershipUsageLoaded: false,
+    membershipRedemptions: [],
     comboMode: false,
     service: '',
     services: [],
@@ -2765,10 +2810,13 @@ document.addEventListener('DOMContentLoaded', async function() {
   // Valda tillval som fortfarande gäller för den valda tjänsten.
   function wizardAvailableExtras() {
     const services = getWizardServices();
-    return EXTRAS_CATALOG.filter(extra =>
-      !services.some(id => extra.hideFor.includes(id)) &&
-      !(extra.sizedOnly && (wizardIsSizeless() || !wizardWashService()))
-    );
+    const completeWash = services.some(id => ['premium', 'inout', 'interior', 'full'].includes(id));
+    return EXTRAS_CATALOG.filter(extra => {
+      const membershipExtra = ['wax', 'quick-wax', 'seats-2', 'seats-5'].includes(extra.id);
+      if (membershipExtra && !completeWash) return false;
+      return (!(services.some(id => extra.hideFor.includes(id))) || membershipExtra && completeWash) &&
+        !(extra.sizedOnly && (wizardIsSizeless() || !wizardWashService()));
+    });
   }
 
   function wizardActiveExtras() {
@@ -2813,8 +2861,228 @@ document.addEventListener('DOMContentLoaded', async function() {
     const addonPrice = washService
       ? getSeatAddonPrice(washService, seatAddon) + getAsphaltAddonPrice(washService, chosenSize, asphaltAddon)
       : 0;
-    const extrasPrice = includeExtras ? wizardActiveExtras().reduce((sum, extra) => sum + getExtraPrice(extra, chosenSize), 0) : 0;
+    const extrasPrice = includeExtras ? wizardActiveExtras().reduce((sum, extra) => sum + getExtraPrice(extra, wizardData.size || 'small'), 0) : 0;
     return baseTotal + addonPrice + extrasPrice;
+  }
+
+  // Same YYYY-MM-DD key the server receives, so period boundaries cannot differ by time zone.
+  function wizardDateKey(value = wizardData.date || new Date()) {
+    return value instanceof Date ? value.toLocaleDateString('sv-SE') : String(value).slice(0, 10);
+  }
+
+  function wizardMembership() {
+    if (!wizardData.membershipPlanId) return null;
+    return { status: 'active', planId: wizardData.membershipPlanId, period: wizardData.membershipPeriod, startedAt: wizardData.membershipStartedAt, currentPeriodEnd: wizardData.membershipCurrentPeriodEnd };
+  }
+
+  function getWizardMembershipBenefit() {
+    const credit = getWizardMemberPricing().creditBenefit;
+    return credit.value > 0
+      ? { available: true, type: credit.type, value: credit.value, label: credit.label }
+      : { available: false, type: null, value: 0, label: 'Ingen tvättcredit kvar för vald tjänst' };
+  }
+
+  function getWizardMembershipPeriod(dateValue = wizardData.date || new Date()) {
+    return window.PRIMA_MEMBERSHIP_BENEFITS.membershipBenefitPeriod({ date: wizardDateKey(dateValue), membershipStartedAt: wizardData.membershipStartedAt });
+  }
+
+  function getWizardMembershipPeriodUsage() {
+    const empty = { included: 0, used: 0, reserved: 0, remaining: 0 };
+    const period = getWizardMembershipPeriod();
+    if (!wizardData.membershipPlanId || !period.key || !wizardData.membershipUsageLoaded) return { period, complete: empty, exterior: empty, extras: [], bookings: [] };
+    const summary = window.PRIMA_MEMBERSHIP_BENEFITS.membershipPeriodUsage({
+      planId: wizardData.membershipPlanId,
+      membershipStartedAt: wizardData.membershipStartedAt,
+      date: wizardDateKey(),
+      bookings: wizardData.membershipRedemptions
+    });
+    return { ...summary, bookings: wizardData.membershipRedemptions };
+  }
+
+  function getWizardMembershipDiscountRate() {
+    return getWizardServices().length ? window.PRIMA_MEMBERSHIP_DISCOUNT_RATE(wizardMembership()) : 0;
+  }
+
+  function getWizardExtraDiscountRate(extraId) {
+    if (!extraId || !wizardData.membershipPlanId) return 0;
+    if (extraId === 'paint-polish' && getWizardMembershipPromotionRate()) return getWizardMembershipPromotionRate();
+    return window.PRIMA_MEMBERSHIP_DISCOUNT_RATE(wizardMembership());
+  }
+
+  function getWizardMembershipPromotionRate() {
+    return window.PRIMA_BOOKING_PRICING.membershipPromotionRate(wizardMembership());
+  }
+
+  function getWizardMembershipPromotionAmount() {
+    if (!getWizardMembershipPromotionRate()) return 0;
+    const size = wizardData.membershipMode ? 'medium' : wizardData.size || 'small';
+    const ceramicPrice = getWizardServices().includes('ceramic') ? Number(servicePrices.ceramic?.[size] || 0) : 0;
+    const polish = wizardActiveExtras().find(extra => extra.id === 'paint-polish');
+    return ceramicPrice + (polish ? getExtraPrice(polish, size) : 0);
+  }
+
+  function getWizardIncludedExtraState(extraId) {
+    const empty = { included: false, remaining: 0, allowance: 0, periodNumber: null };
+    if (!['wax', 'quick-wax', 'seats-2', 'seats-5'].includes(extraId)) return empty;
+    if (!wizardData.membershipUsageLoaded) return empty;
+    const planId = wizardData.membershipPlanId;
+    if (!['premium', 'inout', 'interior', 'full'].some(service => getWizardServices().includes(service))) return empty;
+    const summary = getWizardMembershipPeriodUsage();
+    const key = extraId === 'wax' ? 'wax' : extraId === 'quick-wax' ? 'quickSeal' : 'steam';
+    const extra = summary.extras.find(item => item.key === key);
+    if (!extra) return empty;
+    return { included: extra.remaining > 0, remaining: extra.remaining, allowance: extra.included, periodNumber: summary.period.number, nextPeriod: extra.nextPeriod === true };
+  }
+
+  function getWizardIncludedExtraCredit(extraId) {
+    return getWizardIncludedExtraState(extraId).included;
+  }
+
+  function getWizardIncludedExtraLabel(extraId) {
+    const state = getWizardIncludedExtraState(extraId);
+    return state.included ? `${state.remaining} av ${state.allowance} kvar denna period` : '';
+  }
+
+  function isWizardMembershipExtraIncluded(extraId) {
+    return Boolean(wizardData.membershipPlanId && ['wax', 'quick-wax', 'seats-2', 'seats-5'].includes(extraId) && getWizardIncludedExtraCredit(extraId));
+  }
+
+  function getWizardLinePricing() {
+    return getWizardMemberPricing().pricing;
+  }
+
+  // Booking page, selection bar, summary and checkout all price through the same shared engine as the server.
+  function getWizardMemberPricing(sizeOverride) {
+    const services = getWizardServices();
+    const size = sizeOverride || (wizardData.membershipMode ? 'medium' : wizardData.size || 'small');
+    const washService = wizardWashService();
+    const lines = services.map(serviceId => ({
+      id: `service:${serviceId}`,
+      kind: 'service',
+      serviceId,
+      wash: serviceId === washService,
+      label: SERVICE_LABELS[serviceId] || serviceId,
+      amount: Number(servicePrices[serviceId]?.[size] ?? servicePrices[serviceId]?.small ?? 0)
+    }));
+    const seatAddon = wizardData.seatAddon || 'none';
+    const seatPrice = washService ? getSeatAddonPrice(washService, seatAddon) : 0;
+    if (seatPrice > 0) lines.push({ id: `seat-addon:${seatAddon}`, kind: 'addon', label: getSeatAddonLabel(washService, seatAddon), amount: seatPrice });
+    const asphaltAddon = wizardData.asphaltAddon || 'none';
+    const asphaltPrice = washService ? getAsphaltAddonPrice(washService, size, asphaltAddon) : 0;
+    if (asphaltPrice > 0) lines.push({ id: 'asphalt-addon', kind: 'addon', label: getAsphaltAddonLabel(washService, asphaltAddon), amount: asphaltPrice });
+    const extras = wizardActiveExtras();
+    extras.forEach(extra => lines.push({
+      id: `extra:${extra.id}`,
+      kind: 'extra',
+      extraId: extra.id,
+      label: getExtraLabel(extra),
+      amount: getExtraPrice(extra, size),
+      quote: extra.quote === true
+    }));
+    return window.PRIMA_BOOKING_PRICING.priceMemberBooking({
+      membership: wizardMembership(),
+      lines,
+      services,
+      size,
+      date: wizardDateKey(),
+      bookings: wizardData.membershipUsageLoaded ? wizardData.membershipRedemptions : null,
+      selectedExtras: extras.map(extra => extra.id),
+      servicePrices,
+      extrasCatalog: Object.fromEntries(EXTRAS_CATALOG.map(extra => [extra.id, extra])),
+      carServiceIds: new Set(SERVICE_SERVICES)
+    });
+  }
+
+  function updateWizardMembershipHighlights() {
+    const planId = wizardData.membershipPlanId;
+    const benefits = document.getElementById('wizardMembershipBenefits');
+    const plans = {
+      start: { name: 'Prima Start', complete: 1, exterior: 1, extra: '', discount: '5 % rabatt' },
+      standard: { name: 'Prima Standard', complete: 2, exterior: 1, extra: '', discount: '10 % rabatt' },
+      plus: { name: 'Prima Plus', complete: 3, exterior: 2, extra: '1 snabbförsegling per månad', discount: '15 % rabatt' },
+      premium: { name: 'Prima Premium', complete: 3, exterior: 2, extra: '1 klädseltvätt per månad · vax varannan månad', discount: '20 % rabatt' },
+      family: { name: 'Prima Family', complete: 3, exterior: 3, extra: '2 klädseltvättar och 2 vax per månad', discount: '30 % rabatt' }
+    };
+    const plan = plans[planId];
+    if (benefits) {
+      benefits.hidden = !plan;
+      benefits.replaceChildren();
+      if (plan) {
+        const title = document.createElement('strong');
+        title.textContent = plan.name;
+        const details = document.createElement('span');
+        const promotion = getWizardMembershipPromotionRate() ? '50 % på keramiskt skydd och lackpolering (12 mån)' : '';
+        details.textContent = [`${plan.complete} kompletta och ${plan.exterior} utvändiga tvättar per månad`, plan.extra, `${plan.discount} på övriga tjänster och produkter`, promotion].filter(Boolean).join(' · ');
+        benefits.append(title, details);
+        const usage = getWizardMembershipPeriodUsage();
+        if (wizardData.membershipUsageLoaded && usage.period.key) {
+          const usageList = document.createElement('span');
+          usageList.className = 'wizard-membership-usage-list';
+          const usageHeading = document.createElement('strong');
+          usageHeading.textContent = `Kvar denna period (t.o.m. ${new Date(`${usage.period.endDate}T00:00:00`).toLocaleDateString('sv-SE')})`;
+          usageList.append(usageHeading);
+          const usageRows = [
+            ['Komplett in- och utvändig tvätt', usage.complete],
+            ['Utvändig tvätt', usage.exterior],
+            ...usage.extras.map(extra => [extra.label, extra])
+          ];
+          usageRows.forEach(([labelText, state]) => {
+            const row = document.createElement('span');
+            row.className = `wizard-membership-usage-row${state.remaining === 0 && !state.nextPeriod ? ' wizard-membership-usage-row--spent' : ''}`;
+            const label = document.createElement('span');
+            label.textContent = state.nextPeriod ? `${labelText} – ingår nästa period` : labelText;
+            const count = document.createElement('strong');
+            count.textContent = state.nextPeriod ? '' : state.remaining > 0 ? `${state.remaining} av ${state.included || state.allowance}` : 'Förbrukad';
+            row.append(label, count);
+            usageList.append(row);
+          });
+          benefits.append(usageList);
+        }
+        if (!wizardData.membershipMode) {
+          const bookingLink = document.createElement('a');
+          bookingLink.href = 'booking.html?membership=1';
+          bookingLink.textContent = 'Boka inkluderad tvätt';
+          benefits.append(bookingLink);
+        }
+      }
+    }
+    const periodUsage = getWizardMembershipPeriodUsage();
+    const planRate = window.PRIMA_MEMBERSHIP_DISCOUNT_RATE(wizardMembership());
+    document.querySelectorAll('.service-option[data-service]').forEach(option => {
+      option.querySelector('.membership-service-label')?.remove();
+      option.querySelector('.membership-discount-label')?.remove();
+      const service = option.dataset.service;
+      const washType = window.PRIMA_MEMBERSHIP_BENEFITS.washCreditTypeForService(service);
+      const creditLeft = Boolean(plan && washType && periodUsage[washType === 'complete' ? 'complete' : 'exterior'].remaining > 0);
+      const included = creditLeft && ['premium', 'basic'].includes(service);
+      option.classList.toggle('service-option--included', included);
+      if (creditLeft && included) {
+        const label = document.createElement('span');
+        label.className = 'membership-service-label';
+        label.textContent = 'Ingår i din plan';
+        option.append(label);
+      }
+      const discountRate = service === 'ceramic' && getWizardMembershipPromotionRate() ? getWizardMembershipPromotionRate() : planRate;
+      const priceNode = option.querySelector('.service-option-price');
+      if (priceNode) {
+        if (!priceNode.dataset.original) priceNode.dataset.original = priceNode.textContent.trim();
+        const parsed = priceNode.dataset.original.match(/^(Från\s+)?(\d[\d\s]*)\s*kr(.*)$/);
+        priceNode.replaceChildren();
+        if (discountRate && parsed && !included) {
+          const old = document.createElement('del');
+          old.textContent = priceNode.dataset.original;
+          priceNode.append(old, ` ${parsed[1] || ''}${window.PRIMA_FORMAT_KR(window.PRIMA_MEMBER_PRICE(Number(parsed[2].replace(/\s/g, '')), discountRate))}${parsed[3] || ''}`);
+        } else {
+          priceNode.textContent = priceNode.dataset.original;
+        }
+      }
+      if (discountRate && plan && !included) {
+        const label = document.createElement('span');
+        label.className = 'membership-discount-label';
+        label.textContent = service === 'ceramic' && getWizardMembershipPromotionRate() ? `−50 % med 12 månaders medlemskap` : `−${Math.round(discountRate * 100)} % med ${plan.name}`;
+        option.append(label);
+      }
+    });
   }
 
   function updateComboStatusBanner() {
@@ -2835,8 +3103,17 @@ document.addEventListener('DOMContentLoaded', async function() {
         priceNode.textContent = '';
         return;
       }
-      const price = wizardComboPrice(priceNode.dataset.sizePrice);
-      priceNode.textContent = price != null ? `${price} kr` : '';
+      const regular = wizardComboPrice(priceNode.dataset.sizePrice);
+      const member = getWizardMemberPricing(priceNode.dataset.sizePrice).pricing.amountDue;
+      priceNode.replaceChildren();
+      if (regular == null) return;
+      if (member < regular) {
+        const old = document.createElement('del');
+        old.textContent = window.PRIMA_FORMAT_KR(regular);
+        priceNode.append(old, ` ${window.PRIMA_FORMAT_KR(member)}`);
+      } else {
+        priceNode.textContent = window.PRIMA_FORMAT_KR(regular);
+      }
     });
   }
 
@@ -2864,8 +3141,12 @@ document.addEventListener('DOMContentLoaded', async function() {
       asphaltAddon.style.display = washService && serviceSupportsAsphaltAddon(washService) ? 'block' : 'none';
     }
     if (sizeSection) {
-      sizeSection.style.display = isServiceBooking ? 'none' : 'block';
-      if (isServiceBooking) {
+      sizeSection.style.display = isServiceBooking || wizardData.membershipMode ? 'none' : 'block';
+      if (wizardData.membershipMode && !isServiceBooking) {
+        wizardData.size = 'medium';
+        wizardData.sizeAuto = true;
+        document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('selected'));
+      } else if (isServiceBooking) {
         wizardData.size = 'small';
         wizardData.sizeAuto = true;
         document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('selected'));
@@ -3010,9 +3291,12 @@ document.addEventListener('DOMContentLoaded', async function() {
     const extras = wizardActiveExtras();
     const label = [...services.map(id => SERVICE_LABELS[id] || id), ...extras.map(getExtraLabel)].join(' + ');
     const hasPrice = wizardIsSizeless() || !!wizardData.size;
-    const price = wizardComboPrice(wizardData.size || 'small', true);
+    const pricing = getWizardLinePricing();
+    const price = pricing.amountDue;
     document.getElementById('wizardSelectionLabel').textContent = label;
-    document.getElementById('wizardSelectionPrice').textContent = price > 0 ? `${hasPrice ? '' : 'Från '}${price} kr` : '';
+    document.getElementById('wizardSelectionPrice').textContent = price > 0
+      ? `${hasPrice ? '' : 'Från '}${window.PRIMA_FORMAT_KR(price)}`
+      : pricing.includedCount > 0 ? '0 kr' : '';
     bar.style.display = 'flex';
   }
 
@@ -3023,11 +3307,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 
   function updateWizardExtrasTotal() {
-    const total = wizardActiveExtras().reduce((sum, extra) => sum + getExtraPrice(extra, wizardData.size || 'small'), 0);
+    const total = getWizardLinePricing().lines.filter(line => line.kind === 'extra').reduce((sum, line) => sum + line.amountDue, 0);
     const wrap = document.getElementById('wizardExtrasTotal');
     const value = document.getElementById('wizardExtrasTotalValue');
     if (wrap) wrap.style.display = total > 0 ? 'flex' : 'none';
-    if (value) value.textContent = `+${total} kr`;
+    if (value) value.textContent = `+${window.PRIMA_FORMAT_KR(total)}`;
   }
 
   function renderWizardExtras() {
@@ -3049,8 +3333,16 @@ document.addEventListener('DOMContentLoaded', async function() {
     skip.addEventListener('click', () => updateWizardStep(4));
     list.appendChild(skip);
 
-    ['Utvändigt', 'Invändigt'].forEach(category => {
-      const items = available.filter(extra => extra.category === category);
+    const membershipExtraIds = ['wax', 'quick-wax', 'seats-2', 'seats-5'];
+    const includedSectionItems = available.filter(extra => membershipExtraIds.includes(extra.id));
+    const sections = [
+      { title: wizardData.membershipPlanId ? 'Medlemstillval' : 'Tillval för komplett tvätt', items: includedSectionItems },
+      ...['Utvändigt', 'Invändigt'].map(category => ({
+        title: category,
+        items: available.filter(extra => extra.category === category && !membershipExtraIds.includes(extra.id))
+      }))
+    ];
+    sections.forEach(({ title: category, items }) => {
       if (!items.length) return;
 
       const title = document.createElement('h4');
@@ -3082,7 +3374,26 @@ document.addEventListener('DOMContentLoaded', async function() {
         info.append(name, desc);
         const price = document.createElement('span');
         price.className = 'extra-price';
-        price.textContent = extra.quote ? 'Offert' : `+${getExtraPrice(extra, wizardData.size || 'small')} kr`;
+        const extraPrice = getExtraPrice(extra, wizardData.size || 'small');
+        const includedExtra = isWizardMembershipExtraIncluded(extra.id);
+        const extraRate = getWizardExtraDiscountRate(extra.id);
+        if (includedExtra) {
+          row.classList.add('extra-option--included');
+          const badge = document.createElement('span');
+          badge.className = 'membership-extra-badge';
+          badge.textContent = 'Ingår i ditt medlemskap';
+          const quota = document.createElement('small');
+          quota.className = 'membership-extra-quota';
+          quota.textContent = getWizardIncludedExtraLabel(extra.id);
+          desc.append(badge, quota);
+          const freePrice = document.createElement('strong');
+          freePrice.textContent = '0 kr';
+          price.append(freePrice);
+        } else {
+          price.textContent = extra.quote ? 'Offert' : extraRate
+            ? `+${window.PRIMA_FORMAT_KR(window.PRIMA_MEMBER_PRICE(extraPrice, extraRate))} (${Math.round(extraRate * 100)} % rabatt)`
+            : `+${extraPrice} kr`;
+        }
         row.append(check, info, price);
 
         row.addEventListener('click', () => toggleWizardExtra(extra));
@@ -3124,7 +3435,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (wizardData.comboMode) return !!washService && hasServiceKind;
         return !!wizardData.service;
       case 2:
-        if (isServiceBooking) return !!wizardData.registration;
+        if (isServiceBooking || wizardData.membershipMode) return !!wizardData.registration;
         return !!wizardData.size && !!wizardData.registration;
       case 3:
         return true;
@@ -3384,6 +3695,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   const wizardEmailInput = document.getElementById('wizardEmail');
   
   if (wizardNameInput) wizardNameInput.addEventListener('input', (e) => {
+
     wizardData.name = e.target.value.trim();
   });
   if (wizardPhoneInput) wizardPhoneInput.addEventListener('input', (e) => {
@@ -3395,6 +3707,98 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   const wizardPickupCheckbox = document.getElementById('wizardPickupCheckbox');
   const wizardPickupAddressSection = document.getElementById('wizardPickupAddressSection');
+
+  async function applyMembershipPickupBenefit() {
+    const wizardPickupSection = document.getElementById('wizardPickupSection');
+    let user = window.auth?.currentUser;
+    if (!user && window.auth) {
+      user = await new Promise(resolve => {
+        let unsubscribe = () => {};
+        const timeout = setTimeout(() => {
+          unsubscribe();
+          resolve(null);
+        }, 5000);
+        unsubscribe = window.auth.onAuthStateChanged(currentUser => {
+          clearTimeout(timeout);
+          unsubscribe();
+          resolve(currentUser);
+        });
+      });
+    }
+    if (!user || !window.db) return;
+    try {
+      const profile = await window.db.collection('customers').doc(user.uid).get();
+      const customer = profile.exists ? profile.data() : {};
+      const membership = customer.membership || {};
+      const membershipActive = window.PRIMA_MEMBERSHIP_IS_ACTIVE(membership);
+      const planId = membershipActive ? membership.planId || '' : '';
+      wizardData.membershipPlanId = planId;
+      wizardData.membershipPeriod = membershipActive ? String(membership.period || 'monthly') : '';
+      wizardData.membershipStartedAt = membership.startedAt || null;
+      wizardData.membershipCurrentPeriodEnd = membership.currentPeriodEnd || null;
+      updateWizardMembershipHighlights();
+      if (wizardData.currentStep === 3) renderWizardExtras();
+      const [bookedResult, pendingResult] = await Promise.allSettled([
+        window.db.collection('bookings').where('customerUid', '==', user.uid).get(),
+        window.db.collection('pendingBookings').where('customerUid', '==', user.uid).get()
+      ]);
+      const booked = bookedResult.status === 'fulfilled' ? bookedResult.value.docs.map(doc => doc.data()) : [];
+      const pending = pendingResult.status === 'fulfilled' ? pendingResult.value.docs.map(doc => doc.data()) : [];
+      wizardData.membershipUsageLoaded = bookedResult.status === 'fulfilled' && pendingResult.status === 'fulfilled';
+      const previousBookings = [...booked, ...pending].sort((a, b) => Number(b.sortKey || 0) - Number(a.sortKey || 0));
+      if (planId) {
+        wizardData.membershipRedemptions = previousBookings.filter(item => item.membershipRedemption === true || item.membershipCredit || item.membershipWaxCreditCount || item.membershipSteamCreditCount || item.membershipQuickSealCreditCount);
+      }
+      const previousName = previousBookings.find(item => item.name)?.name || '';
+      const previousPhone = previousBookings.find(item => item.phone)?.phone || '';
+      const fields = [
+        ['wizardName', 'name', customer.name || previousName || user.displayName || ''],
+        ['wizardPhone', 'phone', customer.phone || previousPhone || ''],
+        ['wizardEmail', 'email', customer.email || user.email || ''],
+        ['wizardRegistration', 'registration', customer.registration || previousBookings.find(item => item.registration)?.registration || '']
+      ];
+      fields.forEach(([id, key, value]) => {
+        const input = document.getElementById(id);
+        if (input && !input.value.trim() && value) input.value = String(value);
+        if (input) wizardData[key] = input.value.trim();
+      });
+      const vehicleSelect = document.getElementById('wizardVehicleSelect');
+      const vehicleNote = document.getElementById('wizardVehicleNote');
+      const registrationInput = document.getElementById('wizardRegistration');
+      if (planId && vehicleSelect && vehicleNote && registrationInput) {
+        // Members can only book the cars registered on their membership.
+        const vehicles = Array.isArray(customer.vehicles) ? customer.vehicles : [];
+        registrationInput.hidden = true;
+        registrationInput.required = false;
+        vehicleSelect.replaceChildren(...vehicles.map(plate => {
+          const option = document.createElement('option');
+          option.value = plate;
+          option.textContent = plate;
+          return option;
+        }));
+        vehicleSelect.hidden = !vehicles.length;
+        vehicleNote.hidden = vehicles.length > 0;
+        wizardData.registration = vehicles[0] || '';
+        vehicleSelect.onchange = () => { wizardData.registration = vehicleSelect.value; };
+      }
+      updateWizardMembershipHighlights();
+      if (wizardData.currentStep === 3) renderWizardExtras();
+      if (wizardData.currentStep === 6) updateBookingSummary();
+      if (!['plus', 'premium'].includes(planId)) return;
+      if (wizardPickupSection) {
+        wizardPickupSection.style.display = 'block';
+        const benefit = wizardPickupSection.querySelector('.pickup-warning');
+        if (benefit) benefit.textContent = 'Gratis upphämtning och avlämning inom 10 km ingår i ditt Plus/Premium-medlemskap.';
+      }
+      if (wizardPickupCheckbox) {
+        wizardPickupCheckbox.disabled = false;
+      }
+      if (wizardPickupAddressSection) wizardPickupAddressSection.style.display = wizardPickupCheckbox?.checked ? 'block' : 'none';
+      wizardData.pickup = wizardPickupCheckbox?.checked === true;
+    } catch (error) {
+      console.warn('Membership pickup benefit could not be loaded:', error);
+    }
+  }
   const wizardPickupAddress = document.getElementById('wizardPickupAddress');
   if (wizardPickupCheckbox) {
     wizardPickupCheckbox.addEventListener('change', (e) => {
@@ -3404,8 +3808,10 @@ document.addEventListener('DOMContentLoaded', async function() {
       }
     });
   }
-  if (wizardPickupAddress) {
-    wizardPickupAddress.addEventListener('input', (e) => {
+
+  if (window.firebaseReady) window.firebaseReady.then(applyMembershipPickupBenefit);
+
+  if (wizardPickupAddress) {    wizardPickupAddress.addEventListener('input', (e) => {
       wizardData.pickupAddress = e.target.value;
     });
   }
@@ -3418,7 +3824,9 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('summaryService').textContent = serviceLabel;
     
     const sizeLabels = { small: 'Liten', medium: 'Mellan', large: 'Stor' };
-    document.getElementById('summarySize').textContent = sizeLabels[wizardData.size] || wizardData.size;
+    document.getElementById('summarySize').textContent = wizardData.membershipMode
+      ? 'Standardpris (mellanbil)'
+      : sizeLabels[wizardData.size] || wizardData.size;
     
     const washService = wizardWashService();
     let addons = [];
@@ -3428,7 +3836,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     if (wizardData.asphaltAddon && wizardData.asphaltAddon !== 'none') {
       addons.push(getAsphaltAddonLabel(washService, wizardData.asphaltAddon));
     }
-    wizardActiveExtras().forEach(extra => addons.push(getExtraLabel(extra)));
+    getWizardLinePricing().lines.filter(line => line.kind === 'extra').forEach(line => {
+      addons.push(line.included
+        ? `${line.label} (Ingår i medlemskapet, 0 kr)`
+        : `${line.label} (${window.PRIMA_FORMAT_KR(line.amountDue)}${line.discountRate ? ` efter ${Math.round(line.discountRate * 100)} % medlemsrabatt` : ''})`);
+    });
     addons = addons.filter(Boolean);
     const addonRow = document.getElementById('summaryAddonRow');
     if (addons.length > 0) {
@@ -3454,10 +3866,53 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('summaryPhone').textContent = wizardData.phone;
     document.getElementById('summaryEmail').textContent = wizardData.email;
     
-    // Calculate total price across all selected services
-    const totalPrice = wizardComboPrice(wizardData.size, true);
-    
-    document.getElementById('summaryTotal').textContent = `${totalPrice} kr`;
+    const pricing = getWizardLinePricing();
+    const displayRows = window.PRIMA_BOOKING_PRICING.displayPriceRows(pricing.lines);
+    const includedRows = displayRows.filter(line => line.included);
+    const amountDue = pricing.amountDue;
+    const discountAmount = pricing.discountAmount;
+    const breakdown = document.getElementById('summaryPricingLines');
+    if (breakdown) {
+      breakdown.replaceChildren();
+      displayRows.forEach(line => {
+        const row = document.createElement('div');
+        row.className = `summary-price-line${line.included ? ' summary-price-line--included' : ''}`;
+        const label = document.createElement('span');
+        label.textContent = line.label;
+        const amount = document.createElement('strong');
+        if (line.included) {
+          amount.textContent = 'Ingår i ditt medlemskap · 0 kr';
+        } else if (line.quote) {
+          amount.textContent = 'Offert';
+        } else if (line.discountRate > 0) {
+          amount.textContent = `−${Math.round(line.discountRate * 100)} % ${line.promotionRate ? 'med 12 månaders medlemskap' : 'medlemsrabatt'} · ${window.PRIMA_FORMAT_KR(line.amountDue)}`;
+        } else {
+          amount.textContent = `${window.PRIMA_FORMAT_KR(line.amountDue)}`;
+        }
+        row.append(label, amount);
+        breakdown.append(row);
+      });
+    }
+    const memberIncludedCountRow = document.getElementById('summaryMembershipIncludedCountRow');
+    const memberDiscountRow = document.getElementById('summaryMembershipDiscountRow');
+    const totalLabel = document.getElementById('summaryTotalLabel');
+    if (memberIncludedCountRow) memberIncludedCountRow.hidden = includedRows.length === 0;
+    if (memberDiscountRow) memberDiscountRow.hidden = discountAmount <= 0;
+    if (includedRows.length) document.getElementById('summaryMembershipIncludedCount').textContent = `${includedRows.length} st`;
+    if (discountAmount > 0) {
+      document.getElementById('summaryMembershipDiscount').textContent = `−${window.PRIMA_FORMAT_KR(discountAmount)}`;
+    }
+    if (totalLabel) totalLabel.textContent = 'Att betala:';
+    document.getElementById('summaryTotal').textContent = `${window.PRIMA_FORMAT_KR(amountDue)}`;
+    if (wizardSubmitBtn && wizardData.membershipMode) {
+      const membershipReady = !!wizardData.membershipPlanId;
+      wizardSubmitBtn.disabled = !membershipReady || !wizardData.membershipUsageLoaded;
+      wizardSubmitBtn.textContent = !membershipReady
+        ? 'Aktivt medlemskap krävs'
+        : amountDue > 0 ? `Betala ${window.PRIMA_FORMAT_KR(amountDue)}` : 'Bekräfta bokning';
+    } else if (wizardSubmitBtn) {
+      wizardSubmitBtn.textContent = amountDue > 0 ? `Betala ${window.PRIMA_FORMAT_KR(amountDue)} & bekräfta` : 'Bekräfta bokning';
+    }
   }
 
   // Navigation
@@ -3588,6 +4043,8 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         const booking = {
           id: Date.now(),
+          customerUid: window.auth?.currentUser?.uid || null,
+          customerEmail: window.auth?.currentUser?.email || email,
           name: wizardData.name.trim(),
           email: wizardData.email.trim(),
           phone: wizardData.phone.trim(),
@@ -3616,24 +4073,60 @@ document.addEventListener('DOMContentLoaded', async function() {
           ).getTime()
         };
 
-        if (paymentLink) {
+        const membershipWashBenefit = getWizardMembershipBenefit();
+        if (wizardData.membershipMode && membershipWashBenefit.available) {
+          const user = window.auth?.currentUser;
+          if (!user || !wizardData.membershipPlanId) throw new Error('Logga in med ett aktivt medlemskap för att använda din inkluderade tvätt.');
+          const token = await user.getIdToken();
+          const response = await fetch('https://europe-west1-primabilvard-6c99e.cloudfunctions.net/createMembershipBooking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ booking })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Medlemsbokningen kunde inte skapas.');
+          if (result.url) {
+            wizardSubmitBtn.textContent = 'Öppnar betalning...';
+            window.location.href = result.url;
+            return;
+          }
+          alert(`✅ Bokningen är bekräftad!\n\n${serviceLabel}\n${result.includedCount || 0} rader ingår i ditt medlemskap.\nAtt betala: 0 kr`);
+          window.location.href = 'account.html?booking=membership-success';
+          return;
+        }
+
+        const memberDiscountRate = wizardData.membershipPlanId ? getWizardMembershipDiscountRate() : 0;
+        const useFixedPaymentLink = paymentLink && memberDiscountRate === 0 && !wizardData.membershipPlanId;
+        if (useFixedPaymentLink) {
           console.log('Redirecting to Stripe:', paymentLink);
           await savePendingBooking(booking);
+          await saveWizardCustomerDetails(booking);
           setPendingBookingCookie(booking.id);
           sessionStorage.setItem('pendingBooking', JSON.stringify(booking));
           window.location.href = getStripeCheckoutUrl(paymentLink, booking.id);
-        } else if (isCombo || extras.length || services.some(id => DYNAMIC_CHECKOUT_SERVICES.includes(id))) {
+        } else if (isCombo || extras.length || services.some(id => DYNAMIC_CHECKOUT_SERVICES.includes(id)) || memberDiscountRate > 0 || wizardData.membershipPlanId) {
           console.log('Combo booking - creating dynamic Stripe checkout session');
           await savePendingBooking(booking);
-          const checkoutUrl = await createDynamicBookingCheckout(booking.id);
+          await saveWizardCustomerDetails(booking);
+          const checkoutResult = await createDynamicBookingCheckout(booking.id);
+          if (checkoutResult.confirmed) {
+            clearPendingBookingCookie();
+            const zeroChargeMessage = checkoutResult.includedCount
+              ? `Bokningen är bekräftad. Att betala: 0 kr.\n${checkoutResult.includedCount} rader ingår i ditt medlemskap.`
+              : 'Bokningsförfrågan är mottagen. Att betala nu: 0 kr.';
+            alert(zeroChargeMessage);
+            window.location.href = 'account.html?booking=membership-success';
+            return;
+          }
           setPendingBookingCookie(booking.id);
           sessionStorage.setItem('pendingBooking', JSON.stringify(booking));
-          window.location.href = checkoutUrl;
+          window.location.href = checkoutResult.url;
         } else {
           console.log('No payment link, saving booking as pending');
           
           if (canUseFirestore()) {
             await savePendingBooking(booking);
+            await saveWizardCustomerDetails(booking);
             console.log('Pending booking saved to Firestore');
           } else {
             if (!Array.isArray(cachedBookings)) cachedBookings = [];
@@ -3648,7 +4141,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       } catch (error) {
         console.error('Booking error:', error);
         wizardSubmitBtn.disabled = false;
-        wizardSubmitBtn.textContent = 'Betala & Bekräfta';
+        wizardSubmitBtn.textContent = wizardData.membershipMode ? 'Försök igen' : 'Betala & Bekräfta';
         alert('❌ Något gick fel vid bokningen.\n\nFörsök igen eller ring oss på 073-754 22 20.\n\nFelmeddelande: ' + error.message);
       }
     });

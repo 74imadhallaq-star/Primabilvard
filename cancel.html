@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Betalning avbruten - Prima Bilvård</title>
+  <meta name="description" content="Betalningen avbröts. Du kan återvända till Prima Bilvård och försöka igen.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="logo.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Betalning avbruten | Prima Bilvård","url":"https://primabilvard.com/cancel.html","isPartOf":{"@type":"WebSite","name":"Prima Bilvård","url":"https://primabilvard.com/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="cart.css?v=1">
@@ -134,16 +138,9 @@
       }
     }
   </style>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DR804JMHC0"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-DR804JMHC0');
-</script>
 </head>
 <body data-no-cart>
+  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261216"></script>
   <main class="card">
     <div class="status">⚠ Betalning avbruten</div>
     <div class="icon">⚠️</div>
@@ -164,7 +161,8 @@
 
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="cart.js?v=1"></script>
+  <script src="membership-pricing.js?v=20261218"></script>
+  <script src="cart.js?v=20261216"></script>
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyAD1eXQlseZnyCAT5hJPyDEf2BCHMQb1jI",

@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Betalning lyckades - Prima Bilvård</title>
+  <meta name="description" content="Din bokning hos Prima Bilvård har tagits emot. Kontrollera bekräftelsen på skärmen och via e-post.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="logo.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Bokning mottagen | Prima Bilvård","url":"https://primabilvard.com/success.html","isPartOf":{"@type":"WebSite","name":"Prima Bilvård","url":"https://primabilvard.com/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="cart.css?v=1">
@@ -147,16 +151,9 @@
       }
     }
   </style>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DR804JMHC0"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-DR804JMHC0');
-</script>
 </head>
 <body data-no-cart>
+  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261216"></script>
   <main class="card">
     <div class="status" id="statusBadge">✔ Betalning mottagen</div>
     <div class="icon">✅</div>
@@ -177,7 +174,8 @@
     </div>
   </main>
 
-  <script src="cart.js?v=1"></script>
+  <script src="membership-pricing.js?v=20261218"></script>
+  <script src="cart.js?v=20261216"></script>
   <script>
     const SERVICE_LABELS = {
       test: 'TEST',
@@ -185,8 +183,8 @@
       'interior-wash': 'Invändig Tvätt',
       premium: 'Komplett In- & Utvändig Tvätt',
       inout: 'In- & Utvändig Tvätt Med Säten',
-      interior: 'Hel Glans',
-      full: 'Fullservice Rekond',
+      interior: 'Rekond',
+      full: 'Hel Rekond',
       ceramic: 'Keramiskt Lackskydd',
       'upholstery-2': 'Endast Klädseltvätt (2 säten)',
       'upholstery-5': 'Endast Klädseltvätt (5 säten)',

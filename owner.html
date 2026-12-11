@@ -4,32 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prima Bilvård - Ägare</title>
+<meta name="description" content="Administrera Prima Bilvårds bokningar och tjänster.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://primabilvard.com/owner.html">
+<link rel="icon" type="image/png" href="logo.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Ägarpanel | Prima Bilvård","url":"https://primabilvard.com/owner.html","isPartOf":{"@type":"WebSite","name":"Prima Bilvård","url":"https://primabilvard.com/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=32">
-<link rel="stylesheet" href="cart.css?v=1">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DR804JMHC0"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-DR804JMHC0');
-</script>
+<link rel="stylesheet" href="style.css?v=20261234">
+<link rel="stylesheet" href="cart.css?v=20261227">
+  <link rel="stylesheet" href="pages.css?v=20261297">
 </head>
 <body data-no-cart>
-  <nav class="navbar">
-    <div class="nav-container">
-      <div class="nav-logo">
-        <img src="logo.png" alt="Prima Bilvård Logo" class="logo-img">
-        <span class="logo-text">Prima Bilvård</span>
-      </div>
-      <div style="display:flex;gap:12px;align-items:center;">
-        <a href="index.html" class="nav-link" style="text-decoration:none;color:var(--text-secondary);font-weight:600;">Till startsidan</a>
-      </div>
-    </div>
-  </nav>
+  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261216"></script>
 
   <section class="owner-section" style="display:none; max-width:1400px; margin:40px auto; padding:20px;">
     <!-- Modern Header -->
@@ -64,7 +52,7 @@
             <option value="service">🔧 Endast Service</option>
           </select>
           <select id="bookingStatusFilter" style="padding:10px 16px;border-radius:10px;border:2px solid var(--border);background:#1a1a1a;color:var(--text-primary);font-weight:600;cursor:pointer;transition:all 0.3s;">
-            <option value="paid-manual" selected>Paid + manuella</option>
+            <option value="paid-manual" selected>Betalda, medlemsbokningar + manuella</option>
             <option value="all">Alla Bokningar</option>
             <option value="manual">Manuella Bokningar</option>
             <option value="Paid">✅ Betalda</option>
@@ -115,8 +103,8 @@
             <option value="interior-wash">Invändig Tvätt</option>
             <option value="premium">Komplett In- & Utvändig Tvätt</option>
             <option value="inout">In- & Utvändig Tvätt Med Säten</option>
-            <option value="interior">Hel Glans</option>
-            <option value="full">Fullservice Rekond</option>
+            <option value="interior">Rekond</option>
+            <option value="full">Hel Rekond</option>
             <option value="ceramic">Keramiskt Lackskydd</option>
           </optgroup>
           <optgroup label="🛞 Däckservice">
@@ -152,7 +140,9 @@
         <input id="ownerTime" type="time" step="1800" style="padding:12px 16px;border-radius:10px;border:2px solid var(--border);background:#1a1a1a;color:var(--text-primary);font-size:0.95rem;transition:all 0.3s;" required />
 
         <div id="ownerExtras" class="owner-extras">
-          <button type="button" id="ownerExtrasToggle" class="owner-extras-toggle" aria-expanded="false">Tillval (valfritt)</button>
+          <button type="button" id="ownerExtrasToggle" class="owner-extras-toggle" aria-expanded="false" aria-controls="ownerExtrasList">
+            <span>Tillval</span><strong id="ownerExtrasSummary">Välj tillval</strong>
+          </button>
           <div id="ownerExtrasList" class="owner-extras-list" hidden></div>
         </div>
 
@@ -164,6 +154,15 @@
 
         <button type="submit" class="submit-btn" style="grid-column:1/-1;padding:14px 20px;font-size:1rem;font-weight:700;background:linear-gradient(135deg, #1a5da8, #0a3d78);border:none;border-radius:10px;box-shadow:0 4px 12px rgba(26,93,168,0.4);">💾 Spara Bokning</button>
       </form>
+    </div>
+
+    <!-- Kund- och medlemsöversikt -->
+    <div id="ownerMembershipOverview" class="owner-member-overview" style="background:#0f0f0f;border-radius:16px;margin-bottom:30px;border:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,.2);overflow:hidden;">
+      <button type="button" id="ownerMemberToggle" aria-expanded="false" aria-controls="ownerMemberContent" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 30px;border:0;background:transparent;color:var(--text-primary);text-align:left;cursor:pointer;"><span><strong style="display:block;font-size:1.5rem;">👥 Kunder & medlemskap</strong><small id="ownerMemberCount" style="display:block;margin-top:5px;color:var(--text-secondary);font-size:.82rem;">Laddar kunder...</small></span><span id="ownerMemberChevron" style="font-size:1.2rem;transition:transform .25s ease;">⌄</span></button>
+      <div id="ownerMemberContent" hidden style="padding:0 30px 30px;border-top:1px solid rgba(255,255,255,.06);">
+        <div style="display:flex;justify-content:flex-end;margin:18px 0;"><input id="memberSearchInput" type="search" placeholder="Sök namn, telefon, e-post eller adress" aria-label="Sök kunder" style="width:min(360px,100%);padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:#1a1a1a;color:var(--text-primary);"></div>
+        <div id="ownerMemberList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;"></div>
+      </div>
     </div>
 
     <!-- Kalenderhantering -->
@@ -266,8 +265,8 @@
               <option value="interior-wash">Invändig Tvätt</option>
               <option value="premium">Komplett In- & Utvändig</option>
               <option value="inout">In- & Utvändig Med Säten</option>
-              <option value="interior">Hel Glans</option>
-              <option value="full">Fullservice Rekond</option>
+              <option value="interior">Rekond</option>
+              <option value="full">Hel Rekond</option>
               <option value="ceramic">Keramiskt Lackskydd</option>
             </select>
           </div>
@@ -357,14 +356,16 @@
       <h4 style="margin:30px 0 12px;color:var(--text-primary);">Senaste produktorder</h4>
       <div style="overflow:auto;"><table id="productOrdersTable" style="width:100%;border-collapse:collapse;min-width:1100px;"><thead><tr><th>Order</th><th>Namn</th><th>Telefon</th><th>E-post</th><th>Produkter</th><th>Summa</th><th>Leverans</th><th>Adress</th><th>Status</th></tr></thead><tbody></tbody></table></div>
     </div>
+
   </section>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-<script src="firebase-config.js?v=6"></script>
-<script src="owner.js?v=54"></script>
-<script src="cart.js?v=1"></script>
+<script src="firebase-config.js?v=20261230"></script>
+<script src="membership-pricing.js?v=20261218"></script>
+<script src="owner.js?v=20261285"></script>
+<script src="cart.js?v=20261216"></script>
 </body>
 </html>
