@@ -25,6 +25,7 @@
           <li class="site-header__mobile-link" data-auth="out"><a class="nav-link" href="account.html?auth=login">Logga in</a></li>
           <li class="site-header__mobile-link" data-auth="out"><a class="nav-link" href="account.html?auth=register">Skapa konto</a></li>
           <li class="site-header__mobile-link" data-auth="in" hidden><a class="nav-link" href="account.html">Mitt konto</a></li>
+          <li class="site-header__mobile-link" data-admin hidden><a class="nav-link" href="owner.html">Adminpanel</a></li>
         </ul>
         <div class="site-header__actions">
           <a class="site-header__account" id="headerAccountLink" href="account.html">Konto</a>
@@ -66,6 +67,14 @@
     link.setAttribute('aria-label', user ? `Mitt konto${firstName ? ` (${firstName})` : ''}` : 'Logga in');
     header.querySelectorAll('[data-auth="out"]').forEach(item => { item.hidden = Boolean(user); });
     header.querySelectorAll('[data-auth="in"]').forEach(item => { item.hidden = !user; });
+    const adminItems = header.querySelectorAll('#ownerAdminLink, [data-admin]');
+    adminItems.forEach(item => { item.hidden = true; });
+    if (user) isAdminAccount(user).then(isAdmin => { if (isAdmin && window.auth?.currentUser === user) adminItems.forEach(item => { item.hidden = false; }); });
+  }
+
+  async function isAdminAccount(user) {
+    if (String(user.email || '').trim().toLowerCase() === '74imadhallaq@gmail.com') return true;
+    try { return (await user.getIdTokenResult()).claims.admin === true; } catch (_) { return false; }
   }
 
   const firebaseBase = 'https://www.gstatic.com/firebasejs/9.22.0/';
@@ -96,7 +105,7 @@
 
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = 'site-header.css?v=20261216';
+  stylesheet.href = 'site-header.css?v=20261217';
   document.head.append(stylesheet);
   if (!document.querySelector('link[href*="family=Manrope"]')) {
     const font = document.createElement('link');

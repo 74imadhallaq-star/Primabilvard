@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="pages.css?v=20261297">
 </head>
 <body class="modern-page">
-  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261216"></script>
+  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261217"></script>
 
   <main class="account-page">
     <section class="account-auth" id="accountAuth">
@@ -65,7 +65,6 @@
   <script>
     const auth = window.auth;
     const db = window.db;
-    const ownerAdminLink = document.getElementById('ownerAdminLink');
     const loginForm = document.getElementById('accountLoginForm');
     const registerForm = document.getElementById('accountRegisterForm');
     const status = document.getElementById('accountStatus');
@@ -75,14 +74,7 @@
     const profilePostalCode = document.getElementById('profilePostalCode');
 
     function setStatus(message, isError = false) { status.textContent = message; status.className = `account-status${isError ? ' account-status--error' : ''}`; }
-    function authError(error) { const messages = { 'auth/email-already-in-use':'E-postadressen används redan.', 'auth/invalid-email':'Ogiltig e-postadress.', 'auth/user-not-found':'Det finns inget konto med den e-postadressen.', 'auth/wrong-password':'Fel lösenord.', 'auth/weak-password':'Lösenordet måste vara minst 6 tecken.', 'auth/too-many-requests':'För många försök. Vänta lite och försök igen.' }; return messages[error.code] || 'Kontot kunde inte öppnas just nu.'; }
-
-    async function isAdminAccount(user) {
-      if (String(user?.email || '').trim().toLowerCase() === '74imadhallaq@gmail.com') return true;
-      if (!user) return false;
-      try { return (await user.getIdTokenResult()).claims.admin === true; }
-      catch (error) { console.warn('Adminstatus kunde inte verifieras.', error); return false; }
-    }
+    function authError(error) { const messages = { 'auth/email-already-in-use':'E-postadressen används redan.', 'auth/invalid-email':'Ogiltig e-postadress.', 'auth/user-not-found':'Det finns inget konto med den e-postadressen.', 'auth/wrong-password':'Fel lösenord.', 'auth/invalid-login-credentials':'Fel e-post eller lösenord.', 'auth/invalid-credential':'Fel e-post eller lösenord.', 'auth/network-request-failed':'Ingen kontakt med servern. Kontrollera din uppkoppling.', 'auth/weak-password':'Lösenordet måste vara minst 6 tecken.', 'auth/too-many-requests':'För många försök. Vänta lite och försök igen.' }; return messages[error.code] || 'Kontot kunde inte öppnas just nu.'; }
 
     function renderVehicles(user, planId, savedVehicles) {
       const plan = window.PRIMA_MEMBERSHIP_CATALOG[planId];
@@ -500,12 +492,6 @@
 
     auth.onAuthStateChanged(async user => {
       accountAuth.hidden = !!user; accountDashboard.hidden = !user;
-      if (ownerAdminLink) {
-        ownerAdminLink.hidden = true;
-        void isAdminAccount(user).then(isAdmin => {
-          if (auth.currentUser === user) ownerAdminLink.hidden = !isAdmin;
-        });
-      }
       if (!user) return;
       void loadCustomerPaymentHistory(user);
       const cancelMembershipBooking = new URLSearchParams(location.search).get('cancelMembershipBooking');
