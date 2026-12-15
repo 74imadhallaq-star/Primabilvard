@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="pages.css?v=20261297">
 </head>
 <body data-no-cart>
-  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261217"></script>
+  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261218"></script>
 
   <section class="owner-section" style="display:none; max-width:1400px; margin:40px auto; padding:20px;">
     <!-- Modern Header -->
@@ -62,18 +62,22 @@
       
       <div id="ownerBookingsContent" style="max-height:3000px;opacity:1;overflow:hidden;transition:max-height 0.35s ease,opacity 0.25s ease;">
       <div style="max-height:65vh;overflow:auto;border-radius:12px;border:1px solid var(--border);">
-        <table id="bookingsTable" style="width:100%;border-collapse:collapse;background:var(--bg-secondary);min-width:1100px;">
+        <table id="bookingsTable" style="width:100%;border-collapse:collapse;background:var(--bg-secondary);min-width:1650px;">
           <thead>
             <tr style="background:#0a0a0a;position:sticky;top:0;z-index:1;">
+              <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Bokn.nr</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Namn</th>
+              <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Kund</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">E-post</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Telefon</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Reg.nr</th>
+              <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Bilmodell</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Tjänst</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Tillval</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Storlek</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Datum</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Tid</th>
+              <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Kommentar</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Betalning</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:left;">Hemhämtning</th>
               <th style="padding:14px;border-bottom:2px solid var(--border);color:var(--text-primary);font-weight:700;text-align:center;">Åtgärder</th>
@@ -365,7 +369,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
 <script src="firebase-config.js?v=20261230"></script>
 <script src="membership-pricing.js?v=20261219"></script>
-<script src="owner.js?v=20261285"></script>
+<script src="owner.js?v=20261301"></script>
 <script src="cart.js?v=20261216"></script>
 </body>
 </html>

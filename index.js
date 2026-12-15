@@ -410,6 +410,7 @@ const SERVICE_CATALOG = {
   premium: { small: 399, medium: 449, large: 479 },
   inout: { small: 1000, medium: 1300, large: 1500 },
   interior: { small: 1500, medium: 1700, large: 1900 },
+  'rekond-kampanj': { small: 995, medium: 995, large: 995 },
   full: { small: 2000, medium: 2300, large: 2600 },
   ceramic: { small: 3499, medium: 3799, large: 3999 },
   'upholstery-2': { small: 399, medium: 399, large: 399 },
@@ -436,6 +437,7 @@ const SERVICE_LABELS_MAP = {
   premium: 'Komplett In- & Utvändig Tvätt',
   inout: 'In- & Utvändig Tvätt Med Säten',
   interior: 'Rekond',
+  'rekond-kampanj': 'Rekond – kampanjpris',
   full: 'Hel Rekond',
   ceramic: 'Keramiskt Lackskydd',
   'upholstery-2': 'Endast Klädseltvätt (2 säten)',
@@ -534,7 +536,7 @@ function computeBookingPriceLines(services, size, seatAddon, asphaltAddon, extra
 }
 
 exports.createMembershipBooking = onRequest(
-  { region: 'europe-west1', secrets: [stripeSecretKey], invoker: 'public' },
+  { region: 'europe-west1', secrets: [stripeSecretKey, resendApiKey], invoker: 'public' },
   async (request, response) => {
     allowCors(response);
     if (request.method === 'OPTIONS') { response.status(204).send(''); return; }
@@ -729,6 +731,7 @@ exports.createMembershipBooking = onRequest(
         } catch (error) {
           console.error('Membership booking confirmation email failed:', error);
         }
+        await sendOwnerBookingNotification(bookingId, booking);
         response.status(200).json({ confirmed: true, bookingId, lines: pricing.lines, includedCount: pricing.includedCount, amountDue: 0 });
         return;
       }
@@ -760,7 +763,7 @@ exports.createMembershipBooking = onRequest(
 // combination would need its own static link. Instead we create a Checkout Session on
 // demand here, recomputing the price server-side so the client can never alter what it pays.
 exports.createBookingCheckout = onRequest(
-  { region: 'europe-west1', secrets: [stripeSecretKey], invoker: 'public' },
+  { region: 'europe-west1', secrets: [stripeSecretKey, resendApiKey], invoker: 'public' },
   async (request, response) => {
     allowCors(response);
     if (request.method === 'OPTIONS') {
@@ -813,6 +816,11 @@ exports.createBookingCheckout = onRequest(
       if (extras.includes('seats-2') && extras.includes('seats-5')) throw new Error('Välj en klädseltvättsstorlek.');
       const price = computeBookingPrice(services, size, seatAddon, asphaltAddon, extras);
       if (!Number.isInteger(price) || price < 1) throw new Error('Ogiltigt pris för denna bokning.');
+      const campaignBooking = services.includes(CAMPAIGN_SERVICE_ID);
+      if (campaignBooking) {
+        if (services.length !== 1 || extras.length) throw new Error('Kampanjpriset kan inte kombineras med andra tjänster eller tillval.');
+        await reserveCampaignSlot({ database, bookingId, now: Date.now() });
+      }
       const basePriceLines = computeBookingPriceLines(services, size, seatAddon, asphaltAddon, extras);
       if (basePriceLines.reduce((sum, line) => sum + line.amount, 0) !== price) throw new Error('Bokningsradernas priser kunde inte verifieras.');
       const customerRef = decoded ? database.collection('customers').doc(decoded.uid) : null;
@@ -931,6 +939,7 @@ exports.createBookingCheckout = onRequest(
         } catch (error) {
           console.error('Zero-charge booking confirmation email failed:', error);
         }
+        await sendOwnerBookingNotification(bookingId, confirmedBooking);
         response.status(200).json({ confirmed: true, bookingId, amountDue: 0, lines: pricing.lines, includedCount: pricing.includedCount });
         return;
       }
@@ -946,7 +955,8 @@ exports.createBookingCheckout = onRequest(
           ...(decoded?.email || booking.email ? { customer_email: decoded?.email || booking.email } : {}),
           customer_creation: 'always'
         }),
-        metadata: { ...(decoded ? { customerUid: decoded.uid } : {}), discountRate: String(discountRate) },
+        metadata: { ...(decoded ? { customerUid: decoded.uid } : {}), discountRate: String(discountRate), ...(campaignBooking ? { holdBooking: 'true' } : {}) },
+        ...(campaignBooking ? { expires_at: Math.floor((Date.now() + CAMPAIGN_SESSION_MS) / 1000) } : {}),
         success_url: `${siteUrl}/success.html?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteUrl}/cancel.html`
       });
@@ -974,6 +984,113 @@ function availabilityFromBooking(booking) {
   if (Number.isFinite(booking.duration) && booking.duration > 0) data.duration = booking.duration;
   if (Array.isArray(booking.services) && booking.services.length) data.services = booking.services;
   return data;
+}
+
+const CAMPAIGN_SERVICE_ID = 'rekond-kampanj';
+const CAMPAIGN_DURATION_MINUTES = 180;
+const CAMPAIGN_HOLD_MS = 33 * 60 * 1000;
+const CAMPAIGN_SESSION_MS = 31 * 60 * 1000;
+const MAX_CONCURRENT_BOOKINGS = 2;
+const SLOT_STEP_MINUTES = 30;
+const SIZE_LABELS_SV = { small: 'Liten', medium: 'Mellan', large: 'Stor' };
+
+function stockholmNow(now) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date(now)).map(part => [part.type, part.value]));
+  return { dateId: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+
+function bookingOpeningHours(dateId) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateId);
+  if (!match) return null;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (date.getUTCMonth() !== Number(match[2]) - 1) return null;
+  const day = date.getUTCDay();
+  if (day === 0) return null;
+  return day === 6 ? { start: 10 * 60, end: 16 * 60 } : { start: 8 * 60, end: 18 * 60 };
+}
+
+const timeToMinutes = time => { const [hour, minute] = String(time).split(':').map(Number); return hour * 60 + (minute || 0); };
+
+// Holds the chosen time while the customer pays. The hold expires on its own, so an abandoned checkout never blocks the time.
+async function reserveCampaignSlot({ database, bookingId, now }) {
+  const pendingRef = database.collection('pendingBookings').doc(bookingId);
+  await database.runTransaction(async transaction => {
+    const pendingSnapshot = await transaction.get(pendingRef);
+    if (!pendingSnapshot.exists) throw new Error('Bokningsreservationen gick ut. Börja om bokningen.');
+    const booking = pendingSnapshot.data();
+    const dateId = String(booking.date || '');
+    const time = String(booking.time || '');
+    const hours = bookingOpeningHours(dateId);
+    if (!hours || !/^\d{2}:\d{2}$/.test(time)) throw new Error('Ogiltigt datum eller tid.');
+    const start = timeToMinutes(time);
+    const end = start + CAMPAIGN_DURATION_MINUTES;
+    if (start % SLOT_STEP_MINUTES !== 0 || start < hours.start || end > hours.end) throw new Error('Den valda tiden ligger utanför våra öppettider.');
+    const current = stockholmNow(now);
+    if (dateId < current.dateId || (dateId === current.dateId && start <= current.minutes)) throw new Error('Den valda tiden har redan passerat.');
+
+    const [blockedDate, blockedTime, availability, pendingOnDate] = await Promise.all([
+      transaction.get(database.collection('blockedDates').doc(dateId)),
+      transaction.get(database.collection('blockedTimes').doc(`${dateId}_${time.replace(':', '-')}`)),
+      transaction.get(database.collection('availability').where('date', '==', dateId)),
+      transaction.get(database.collection('pendingBookings').where('date', '==', dateId))
+    ]);
+    const busyMessage = 'Tiden är inte längre ledig. Välj en annan tid.';
+    if (blockedDate.exists || blockedTime.exists) throw new Error(busyMessage);
+    const holds = pendingOnDate.docs.filter(doc => doc.id !== bookingId && (doc.data().holdExpiresAt?.toMillis?.() || 0) > now);
+    const existing = [...availability.docs, ...holds].map(doc => {
+      const item = doc.data();
+      return { start: timeToMinutes(item.time), end: timeToMinutes(item.time) + customerBookingDuration(item) };
+    });
+    for (let minute = start; minute < end; minute += 1) {
+      if (existing.filter(item => minute >= item.start && minute < item.end).length >= MAX_CONCURRENT_BOOKINGS) throw new Error(busyMessage);
+    }
+    transaction.set(pendingRef, {
+      duration: CAMPAIGN_DURATION_MINUTES,
+      carModel: String(booking.carModel || '').slice(0, 60),
+      comment: String(booking.comment || '').slice(0, 500),
+      holdExpiresAt: admin.firestore.Timestamp.fromMillis(now + CAMPAIGN_HOLD_MS)
+    }, { merge: true });
+  });
+}
+
+// Never throws: a failed owner email must not fail a paid booking.
+async function sendOwnerBookingNotification(bookingId, booking) {
+  try {
+    const apiKey = resendApiKey.value();
+    if (!apiKey) return;
+    const size = SIZE_LABELS_SV[booking.size] || booking.size || '-';
+    const paid = Number(booking.amountPaid || 0) > 0 ? `Betald – ${formatKr(booking.amountPaid)}` : (booking.paymentStatus === 'Member' ? 'Medlemsbokning – 0 kr' : String(booking.paymentStatus || '-'));
+    const rows = [
+      ['Bokningsnummer', bookingId],
+      ['Kund', booking.customerUid ? 'Kontobokning' : 'Gästbokning'],
+      ['Namn', booking.name || '-'],
+      ['Telefon', booking.phone || '-'],
+      ['E-post', booking.email || '-'],
+      ['Registreringsnummer', booking.registration || '-'],
+      ['Bilmodell', booking.carModel || '-'],
+      ['Tjänst', getBookingServiceLabel(booking)],
+      ['Storlek', size],
+      ['Datum', booking.date || '-'],
+      ['Tid', booking.time || '-'],
+      ['Kommentar', booking.comment || '-'],
+      ['Betalning', paid]
+    ];
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `owner-booking-${bookingId}` },
+      body: JSON.stringify({
+        from: 'Prima Bilvård <foretag@primabilvard.com>',
+        to: [ownerNotificationEmail.value()],
+        subject: `Ny bokning ${booking.date || ''} ${booking.time || ''} – ${booking.name || 'kund'}`,
+        text: `En ny bokning har kommit in.\n\n${rows.map(([label, value]) => `${label}: ${value}`).join('\n')}\n\nSe alla bokningar i admin: https://primabilvard.com/owner.html`
+      })
+    });
+    if (!response.ok) console.error(`Owner booking notification failed (${response.status}):`, await response.text());
+  } catch (error) {
+    console.error('Owner booking notification failed:', error);
+  }
 }
 
 exports.stripeWebhook = onRequest(
@@ -1084,6 +1201,12 @@ exports.stripeWebhook = onRequest(
         if (pendingSnapshot.exists && pendingSnapshot.data().stripeCheckoutSessionId === session.id) {
           await pendingRef.delete();
         }
+      }
+      if (session.metadata?.holdBooking === 'true' && session.client_reference_id) {
+        // Unpaid campaign booking: release the held time.
+        const heldRef = admin.firestore().collection('pendingBookings').doc(String(session.client_reference_id));
+        const heldSnapshot = await heldRef.get();
+        if (heldSnapshot.exists && heldSnapshot.data().stripeCheckoutSessionId === session.id) await heldRef.delete();
       }
       response.status(200).send('Expired checkout handled');
       return;
@@ -1248,9 +1371,10 @@ exports.stripeWebhook = onRequest(
           return outbox?.status === 'pending' ? outbox : null;
         }
 
+        const { holdExpiresAt: _released, ...pendingData } = pendingSnapshot.data();
         const booking = {
-          ...pendingSnapshot.data(),
-          email: session.customer_details?.email || pendingSnapshot.data().email || '',
+          ...pendingData,
+          email: session.customer_details?.email || pendingData.email || '',
           paymentStatus: 'Paid',
           stripeCheckoutSessionId: session.id,
           stripePaymentIntentId: session.payment_intent || null,
@@ -1283,6 +1407,7 @@ exports.stripeWebhook = onRequest(
           status: 'sent',
           sentAt: admin.firestore.FieldValue.serverTimestamp()
         });
+        await sendOwnerBookingNotification(String(bookingId), emailOutbox.booking || {});
       }
       const completedBookingSnapshot = await bookingRef.get();
       if (completedBookingSnapshot.exists) {
@@ -1345,9 +1470,10 @@ async function sendBookingConfirmationEmail(outbox) {
     ['Datum', booking.date || '-'],
     ['Tid', booking.time || '-'],
     ['Registreringsnummer', booking.registration || '-'],
-    ['Storlek', booking.size || '-'],
+    ['Storlek', SIZE_LABELS_SV[booking.size] || booking.size || '-'],
     ['Pris', Number.isFinite(Number(booking.price)) ? `${booking.price} kr` : '-']
   ];
+  if (booking.carModel) details.splice(5, 0, ['Bilmodell', booking.carModel]);
   if (Array.isArray(booking.membershipPricingLines) && booking.membershipPricingLines.length) {
     details.pop();
     const displayRows = displayPriceRows(booking.membershipPricingLines);
@@ -1370,6 +1496,7 @@ async function sendBookingConfirmationEmail(outbox) {
   if (booking.pickup) {
     details.push(['Hämtning/lämning', booking.pickupAddress || 'Hämtning/lämning är bokad']);
   }
+  if (booking.comment) details.push(['Kommentar', booking.comment]);
 
   const htmlDetails = details.map(([label, value]) => `
     <tr>
@@ -1461,7 +1588,7 @@ async function sendProductOrderNotification(order) {
 const MEMBERSHIP_PLAN_ORDER = ['start', 'standard', 'plus', 'premium', 'family'];
 const BOOKING_CHANGE_CUTOFF_MS = 24 * 60 * 60 * 1000;
 const CUSTOMER_BOOKING_DURATIONS = {
-  basic: 20, 'interior-wash': 40, premium: 100, inout: 240, interior: 180, full: 210, ceramic: 300,
+  basic: 20, 'interior-wash': 40, premium: 100, inout: 240, interior: 180, 'rekond-kampanj': 180, full: 210, ceramic: 300,
   'upholstery-2': 60, 'upholstery-5': 90, 'headlight-2': 20, 'headlight-4': 30, 'asphalt-removal': 50,
   'tire-change': 30, 'tire-storage': 15, 'tire-repair': 20, 'basic-service': 60, 'major-service': 150,
   'brake-service': 90, 'pre-inspection': 45, 'inspection-fix': 60, 'computer-diagnosis': 30,

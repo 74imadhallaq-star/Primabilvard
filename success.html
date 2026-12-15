@@ -153,7 +153,7 @@
   </style>
 </head>
 <body data-no-cart>
-  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261217"></script>
+  <div id="siteHeaderMount"></div><script src="site-header.js?v=20261218"></script>
   <main class="card">
     <div class="status" id="statusBadge">✔ Betalning mottagen</div>
     <div class="icon">✅</div>
@@ -234,12 +234,19 @@
     function renderBookingSummary(summaryBox, booking, heading = 'Bokning bekräftad:') {
       const serviceText = getServiceText(booking);
       const priceText = booking.price != null ? `${booking.price} kr` : '-';
-      summaryBox.innerHTML = `<strong>${heading}</strong><br>
-        Datum: ${booking.date || '-'}<br>
-        Tid: ${booking.time || '-'}<br>
-        Tjänst: ${serviceText}<br>
-        Storlek: ${booking.size || '-'}<br>
-        Pris: ${priceText}`;
+      const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      const sizeText = { small: 'Liten', medium: 'Mellan', large: 'Stor' }[booking.size] || booking.size || '-';
+      const rows = [
+        booking.id ? `Bokningsnummer: ${esc(booking.id)}` : '',
+        `Datum: ${esc(booking.date || '-')}`,
+        `Tid: ${esc(booking.time || '-')}`,
+        `Tjänst: ${esc(serviceText)}`,
+        booking.registration ? `Registreringsnummer: ${esc(booking.registration)}` : '',
+        booking.carModel ? `Bilmodell: ${esc(booking.carModel)}` : '',
+        `Storlek: ${esc(sizeText)}`,
+        `Pris: ${esc(priceText)}`
+      ].filter(Boolean);
+      summaryBox.innerHTML = `<strong>${esc(heading)}</strong><br>${rows.join('<br>')}`;
     }
 
     function clearPendingCookie() {

@@ -4,6 +4,8 @@
 const isNode = typeof module !== 'undefined' && module.exports;
 const pricingCatalog = isNode ? require('./membership-pricing') : { MEMBERSHIP_CATALOG: root.PRIMA_MEMBERSHIP_CATALOG, membershipIsCurrentlyActive: root.PRIMA_MEMBERSHIP_IS_ACTIVE, membershipPromotionRate: root.PRIMA_MEMBERSHIP_PROMOTION_RATE };
 const benefits = isNode ? require('./membership-benefits') : root.PRIMA_MEMBERSHIP_BENEFITS;
+// Campaign prices are final: no member discount on top.
+const NO_MEMBER_DISCOUNT_SERVICES = ['rekond-kampanj'];
 
 function calculateMembershipBookingAmount({ price, credit, extrasTotal, discountRate, promotionalAmount = 0, promotionalRate = 0 }) {
   const totalCents = Math.max(0, Math.round(Number(price || 0) * 100));
@@ -100,7 +102,7 @@ function applyMembershipBookingPricing({ lines, membership, discountRate, washCr
         included,
         ...(creditAmount > 0 && !included ? { creditAmount, creditLabel: washCreditLabel } : {}),
         includedLabel: included ? 'Ingår i ditt medlemskap' : '',
-        ...(promotionRate ? { promotionRate } : {})
+        ...(NO_MEMBER_DISCOUNT_SERVICES.includes(line.serviceId) ? { promotionRate: 0 } : promotionRate ? { promotionRate } : {})
       };
     })
   });

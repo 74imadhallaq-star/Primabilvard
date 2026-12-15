@@ -7,6 +7,7 @@ const SERVICE_LABELS = {
   'premium': 'Komplett In- & Utvändig Tvätt',
   'inout': 'In- & Utvändig Tvätt Med Säten',
   'interior': 'Rekond',
+  'rekond-kampanj': 'Rekond – kampanjpris',
   'full': 'Hel Rekond',
   'ceramic': 'Keramiskt Lackskydd',
   'upholstery-2': 'Endast Klädseltvätt (2 säten)',
@@ -28,7 +29,7 @@ const SERVICE_LABELS = {
   'ac-service': 'AC-Service'
 };
 
-const WASH_SERVICES = new Set(['basic', 'interior-wash', 'premium', 'inout', 'interior', 'full', 'ceramic', 'upholstery-2', 'upholstery-5', 'headlight-2', 'headlight-4', 'asphalt-removal']);
+const WASH_SERVICES = new Set(['basic', 'interior-wash', 'premium', 'inout', 'interior', 'rekond-kampanj', 'full', 'ceramic', 'upholstery-2', 'upholstery-5', 'headlight-2', 'headlight-4', 'asphalt-removal']);
 const SIZE_BASED_WASH_SERVICES = new Set(['basic', 'interior-wash', 'premium', 'inout', 'interior', 'full', 'ceramic']);
 
 const OWNER_SESSION_KEY = 'primabilvard_owner_session_v2';
@@ -73,6 +74,7 @@ const servicePrices = {
   'premium': { small: 399, medium: 449, large: 479 },
   'inout': { small: 1000, medium: 1300, large: 1500 },
   'interior': { small: 1500, medium: 1700, large: 1900 },
+  'rekond-kampanj': { small: 995, medium: 995, large: 995 },
   'full': { small: 2000, medium: 2300, large: 2600 },
   'ceramic': { small: 3499, medium: 3799, large: 3999 },
   'upholstery-2': { small: 399, medium: 399, large: 399 },
@@ -93,7 +95,7 @@ const servicePrices = {
 };
 
 const SERVICE_DURATIONS = {
-  'basic': 20, 'interior-wash': 40, 'premium': 100, 'inout': 240, 'interior': 180, 'full': 210, 'ceramic': 300,
+  'basic': 20, 'interior-wash': 40, 'premium': 100, 'inout': 240, 'interior': 180, 'rekond-kampanj': 180, 'full': 210, 'ceramic': 300,
   'upholstery-2': 60, 'upholstery-5': 90, 'headlight-2': 20, 'headlight-4': 30, 'asphalt-removal': 50,
   'tire-change': 30, 'tire-storage': 15, 'tire-repair': 20, 'basic-service': 60, 'major-service': 150, 'brake-service': 90,
   'pre-inspection': 45, 'inspection-fix': 60, 'computer-diagnosis': 30, 'electrical-diagnosis': 60, 'engine-diagnosis': 90
@@ -342,12 +344,12 @@ function readLegacyBookings(key) {
   }
 }
 
-async function syncAvailabilityRecords(bookingsResult, pendingResult) {
+// Only paid/confirmed bookings occupy a time. Unpaid pending bookings must never block it.
+async function syncAvailabilityRecords(bookingsResult) {
   const records = new Map();
-  [bookingsResult, pendingResult].forEach(result => {
-    if (result.status !== 'fulfilled') return;
-    result.value.docs.forEach(doc => records.set(String(doc.id), doc.data()));
-  });
+  if (bookingsResult.status === 'fulfilled') {
+    bookingsResult.value.docs.forEach(doc => records.set(String(doc.id), doc.data()));
+  }
 
   const entries = Array.from(records.entries());
   for (let start = 0; start < entries.length; start += 450) {
@@ -628,7 +630,7 @@ async function loadBookings() {
     }
 
     try {
-      await syncAvailabilityRecords(bookingsResult, pendingResult);
+      await syncAvailabilityRecords(bookingsResult);
     } catch (error) {
       console.warn('Firebase availability sync error:', error);
     }
@@ -766,7 +768,7 @@ function renderBookingsTable() {
   });
 
   if (!filteredBookings.length) {
-    tbody.innerHTML = '<tr><td colspan="12" style="padding:12px;color:var(--text-secondary);">Inga bokningar matchar filtret</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="16" style="padding:12px;color:var(--text-secondary);">Inga bokningar matchar filtret</td></tr>';
     return;
   }
 
@@ -786,18 +788,23 @@ function renderBookingsTable() {
     const paymentDetail = b.amountPaid != null && Number(b.amountPaid) !== Number(b.price)
       ? `${chargedAmount.toLocaleString('sv-SE')} kr debiterat · ${Number(b.price || 0).toLocaleString('sv-SE')} kr ordinarie`
       : `${chargedAmount.toLocaleString('sv-SE')} kr`;
+    const customerKind = b.source === 'owner-manual' ? 'Manuell' : b.customerUid ? 'Konto' : 'G\u00e4st';
     tr.innerHTML = `
+      <td data-label="Bokn.nr" style="${cell}">${escapeHtml(b.id || b._recordId || '-')}</td>
       <td data-label="Namn" style="${cell}">${escapeHtml(b.name)}</td>
+      <td data-label="Kund" style="${cell}"><span style="background:${customerKind === 'Konto' ? '#1d4a7a' : '#3a3a3a'};padding:3px 8px;border-radius:999px;font-size:0.8rem;">${customerKind}</span></td>
       <td data-label="E-post" style="${cell}">${escapeHtml(b.email || '-')}</td>
       <td data-label="Telefon" style="${cell}">${escapeHtml(b.phone || '-')}</td>
       <td data-label="Reg.nr" style="${cell}">${escapeHtml(b.registration || '-')}</td>
-      <td data-label="Tjänst" style="${cell}">${escapeHtml(getServiceLabel(b))}</td>
+      <td data-label="Bilmodell" style="${cell}">${escapeHtml(b.carModel || '-')}</td>
+      <td data-label="Tj\u00e4nst" style="${cell}">${escapeHtml(getServiceLabel(b))}</td>
       <td data-label="Tillval" style="${cell}">${extrasHtml}</td>
       <td data-label="Storlek" style="${cell}">${escapeHtml(b.size || '-')}</td>
       <td data-label="Datum" style="${cell}">${escapeHtml(b.date || '-')}</td>
       <td data-label="Tid" style="${cell}">${escapeHtml(b.time || '-')}</td>
+      <td data-label="Kommentar" style="${cell}max-width:260px;white-space:pre-wrap;">${escapeHtml(b.comment || '-')}</td>
       <td data-label="Betalning" style="${cell}"><span style="background:#3d3d00;padding:4px 8px;border-radius:4px;font-size:0.85rem;">${escapeHtml(b.paymentStatus || 'Pending')} - ${escapeHtml(paymentDetail)}</span></td>
-      <td data-label="Hemhämtning" style="${cell}">${b.pickup ? ('🚗 ' + escapeHtml(b.pickupAddress || '-')) : '-'}</td>
+      <td data-label="Hemh\u00e4mtning" style="${cell}">${b.pickup ? ('\ud83d\ude97 ' + escapeHtml(b.pickupAddress || '-')) : '-'}</td>
       <td data-label="" style="padding:10px;border-bottom:1px solid var(--border);">${benefitStatusHtml}<button class="delete-btn" data-id="${escapeHtml(b.id)}" style="background:#aa3333;padding:6px 10px;border-radius:6px;border:none;color:#fff;cursor:pointer;">Ta bort</button></td>
     `;
     tbody.appendChild(tr);
@@ -883,10 +890,10 @@ async function removeBlockedTime(dateId, time) {
 
 function exportCSV() {
   if (!cachedBookings.length) { alert('Inga bokningar att exportera.'); return; }
-  let csv = 'Namn,E-post,Telefon,Registreringsnummer,Tjänst,Storlek,Pris,Datum,Tid,Betalningsstatus\n';
+  let csv = 'Bokningsnummer,Namn,Kund,E-post,Telefon,Registreringsnummer,Bilmodell,Tjänst,Storlek,Pris,Datum,Tid,Kommentar,Betalningsstatus\n';
   cachedBookings.forEach(b => {
     const safe = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    csv += [safe(b.name), safe(b.email), safe(b.phone), safe(b.registration), safe(getServiceLabel(b) + getBookingExtras(b).map(extra => ' + ' + extra.label).join('')), safe(b.size), safe(b.price), safe(b.date), safe(b.time), safe(b.paymentStatus || 'Pending')].join(',') + '\n';
+    csv += [safe(b.id), safe(b.name), safe(b.customerUid ? 'Konto' : 'Gäst'), safe(b.email), safe(b.phone), safe(b.registration), safe(b.carModel), safe(getServiceLabel(b) + getBookingExtras(b).map(extra => ' + ' + extra.label).join('')), safe(b.size), safe(b.price), safe(b.date), safe(b.time), safe(b.comment), safe(b.paymentStatus || 'Pending')].join(',') + '\n';
   });
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);

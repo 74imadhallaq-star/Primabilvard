@@ -8,7 +8,7 @@
     <nav class="site-navbar" aria-label="Huvudmeny">
       <div class="site-header__inner">
         <a href="index.html" class="site-header__brand" aria-label="Prima Bilvård, startsida">
-          <img src="logo.png" alt="Prima Bilvård" width="58" height="58">
+          <img src="bilder/logo-116.webp" alt="Prima Bilvård" width="58" height="58" decoding="async">
           <span>Prima Bilvård</span>
         </a>
         <button class="site-header__toggle" id="hamburger" type="button" aria-label="Öppna meny" aria-expanded="false" aria-controls="navMenu">
