@@ -598,7 +598,7 @@ const { validateVehicles, normalizeRegistration } = require('../membership-prici
 
 test('every plan allows the right number of cars: Start/Standard/Plus 1, Premium 2, Family 4', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(MEMBERSHIP_CATALOG).map(([id, plan]) => [id, plan.maxVehicles])), { start: 1, standard: 1, plus: 1, premium: 2, family: 4 });
-  const plates = ['ABC123', 'DEF45G', 'HJK678', 'LMN90P', 'RST111'];
+  const plates = ['ABC123', 'DEF45G', 'HJK678', 'LMN90P', 'RST111', 'UXY222'];
   for (const [planId, max] of [['start', 1], ['standard', 1], ['plus', 1], ['premium', 2], ['family', 4]]) {
     assert.equal(validateVehicles(planId, plates.slice(0, max), { requireOne: true }).ok, true, `${planId} accepts ${max}`);
     const tooMany = validateVehicles(planId, plates.slice(0, max + 1), { requireOne: true });

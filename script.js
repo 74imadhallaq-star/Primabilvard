@@ -1189,8 +1189,8 @@ async function createDynamicBookingCheckout(bookingId) {
     },
     body: JSON.stringify({ bookingId })
   });
-  const result = await response.json();
-  if (!response.ok || (!result.url && !result.confirmed)) throw new Error(result.error || 'Betalningen kunde inte startas.');
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || (!result.url && !result.confirmed)) throw new Error(result.error || 'Bokningssystemet svarar inte just nu. Försök igen om en stund eller ring oss på 073-754 22 20.');
   return result;
 }
 
@@ -4044,7 +4044,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         const booking = {
           id: Date.now(),
           customerUid: window.auth?.currentUser?.uid || null,
-          customerEmail: window.auth?.currentUser?.email || email,
+          customerEmail: window.auth?.currentUser?.email || wizardData.email.trim(),
           name: wizardData.name.trim(),
           email: wizardData.email.trim(),
           phone: wizardData.phone.trim(),
@@ -4083,8 +4083,8 @@ document.addEventListener('DOMContentLoaded', async function() {
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify({ booking })
           });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error || 'Medlemsbokningen kunde inte skapas.');
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || 'Bokningssystemet svarar inte just nu. Försök igen om en stund eller ring oss på 073-754 22 20.');
           if (result.url) {
             wizardSubmitBtn.textContent = 'Öppnar betalning...';
             window.location.href = result.url;

@@ -2,16 +2,15 @@
   grid-auto-rows: 1fr;
 }
 
-/* Layout: row 1 = Start, Standard, Plus, Premium; row 2 = Family centered under Plus and Premium. */
+/* Order: Start, Standard, Family, Plus, Premium (DOM order). */
 .modern-page .membership-grid {
   display: grid !important;
-  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   grid-auto-rows: 1fr !important;
   gap: 12px !important;
   align-items: stretch;
 }
 .modern-page .membership-card {
-  grid-column: span 2;
   order: 0 !important;
   display: flex !important;
   flex-direction: column;
@@ -19,11 +18,10 @@
   min-width: 0;
 }
 .modern-page .membership-card .membership-button { margin-top: auto !important; }
-.modern-page .membership-card--family { grid-column: 6 / span 2; }
-
-@media (max-width: 1099px) {
+@media (max-width: 1180px) {
   .modern-page .membership-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-  .modern-page .membership-card--family { grid-column: 2 / span 2; }
+  .modern-page .membership-card { grid-column: span 2; }
+  .modern-page .membership-card--premium { grid-column: 2 / span 2; }
 }
 
 .membership-plan-promo {
@@ -49,7 +47,7 @@
 
 @media (max-width: 700px) {
   .modern-page .membership-grid { grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: auto !important; }
-  .modern-page .membership-card, .modern-page .membership-card--family { grid-column: 1 / -1; }
+  .modern-page .membership-card, .modern-page .membership-card--premium { grid-column: 1 / -1; }
   .membership-card { min-height: 0; }
   .membership-plan-promo { min-height: 0; }
 }

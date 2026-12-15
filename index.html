@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="style.css?v=20261234">
   <link rel="stylesheet" href="cart.css?v=20261224">
   <link rel="stylesheet" href="pages.css?v=20261297">
-  <link rel="stylesheet" href="membership-cards.css?v=20261216">
+  <link rel="stylesheet" href="membership-cards.css?v=20261217">
 </head>
 <body class="modern-page">
   <div id="siteHeaderMount"></div><script src="site-header.js?v=20261217"></script>
@@ -151,6 +151,14 @@
           <ul><li>2 kompletta in- och utvändiga tvättar/mån</li><li>1 utvändig tvätt/mån</li><li>10 % rabatt på övriga tjänster och produkter</li></ul>
           <button type="button" class="membership-button" data-membership="standard" data-plan-name="Prima Standard">Välj Prima Standard</button>
         </article>
+        <article class="membership-card membership-card--family">
+          <span class="membership-popular membership-family-badge">Guldmedlemskap</span>
+          <p class="membership-name">Prima Family</p><div class="membership-price"><strong>1 995</strong><span>kr/mån</span><del>2 495 kr</del></div>
+          <p class="membership-plan-promo">Teckna 12 månader – få 50 % rabatt på keramiskt lackskydd och polering</p>
+          <p class="membership-copy">Mer bilvård för familjens alla bilar.</p>
+          <ul><li>3 kompletta in- och utvändiga tvättar/mån</li><li>Ång-/klädseltvätt ingår i 2 av tvättarna</li><li>3 utvändiga tvättar/mån</li><li>2 vaxbehandlingar i valda tvättar/mån</li><li>30 % rabatt på övriga tjänster och produkter</li></ul>
+          <button type="button" class="membership-button" data-membership="family" data-plan-name="Prima Family">Välj Prima Family</button>
+        </article>
         <article class="membership-card membership-card--plus">
           <span class="membership-popular">Populärast</span>
           <p class="membership-name">Prima Plus</p><div class="membership-price"><strong>995</strong><span>kr/mån</span></div>
@@ -165,14 +173,6 @@
           <p class="membership-copy">Komplett vård och extra skydd för bilen.</p>
           <ul><li>3 kompletta in- och utvändiga tvättar/mån</li><li>2 utvändiga tvättar/mån</li><li>1 vaxbehandling varannan månad</li><li>1 ång-/klädseltvätt/mån</li><li>20 % rabatt på övriga tjänster och produkter</li></ul>
           <button type="button" class="membership-button" data-membership="premium" data-plan-name="Prima Premium">Välj Prima Premium</button>
-        </article>
-        <article class="membership-card membership-card--family">
-          <span class="membership-popular membership-family-badge">Guldmedlemskap</span>
-          <p class="membership-name">Prima Family</p><div class="membership-price"><strong>1 995</strong><span>kr/mån</span><del>2 495 kr</del></div>
-          <p class="membership-plan-promo">Teckna 12 månader – få 50 % rabatt på keramiskt lackskydd och polering</p>
-          <p class="membership-copy">Mer bilvård för familjens alla bilar.</p>
-          <ul><li>3 kompletta in- och utvändiga tvättar/mån</li><li>Ång-/klädseltvätt ingår i 2 av tvättarna</li><li>3 utvändiga tvättar/mån</li><li>2 vaxbehandlingar i valda tvättar/mån</li><li>30 % rabatt på övriga tjänster och produkter</li></ul>
-          <button type="button" class="membership-button" data-membership="family" data-plan-name="Prima Family">Välj Prima Family</button>
         </article>
       </div>
       <div class="membership-terms"><p><strong>Villkor:</strong> Månadsmedlemskap har 3 månaders bindningstid. Därefter kan du avsluta utan extra uppsägningstid; medlemskapet gäller till slutet av redan betald period. 6- och 12-månadersmedlemskap är bundna till periodens slut och kan inte avslutas i förtid; delbetalningarna fortsätter under hela perioden. 10 % rabatt på medlemspriset gäller både helbetalning och delbetalning. Aktiva medlemmar med 12-månadersavtal (alla paket) får 50 % rabatt på keramiskt lackskydd och lackpolering. Rabatten ersätter den vanliga medlemsrabatten på dessa två tjänster. Ny-medlemsrabatten dras från första betalningen. Asfaltborttagning och sätestvätt räknas som tillval.</p></div>
@@ -190,7 +190,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js?v=20261230"></script>
-  <script src="membership-pricing.js?v=20261218"></script>
+  <script src="membership-pricing.js?v=20261219"></script>
   <script src="cart.js?v=20261216"></script>
   <script src="member-prices.js?v=20261218"></script>
   <script>
